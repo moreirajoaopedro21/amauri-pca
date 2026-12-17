@@ -41,8 +41,8 @@
 \newcommand{\takeaway}[1]{\begin{block}{}#1\end{block}}
 \title[PCA]{Análise de Componentes Principais}
 \subtitle{Da intuição geométrica à implementação em Python}
-\author{Isaac \and Tonhão \and João Pedro}
-\institute{Instituto Federal do Ceará \textbullet\ Ciência da Computação}
+\author{João Pedro Moreira \and Isaac Duarte \and Antônio Lucas Barbosa}
+\institute{Instituto Federal do Ceará -- Ciência da Computação}
 \date{}
 \begin{document}
 
@@ -51,20 +51,18 @@
 \vfill
 \begin{columns}[c,onlytextwidth]
 \column{.55\textwidth}
-{\color{teal}\small\bfseries MÉTODOS DE REDUÇÃO DE DIMENSIONALIDADE}\par
-\vspace{3mm}
 {\color{teal}\rule{12mm}{1.2pt}}\par\vspace{3mm}
 {\color{navy}\fontsize{30}{34}\selectfont\bfseries Análise de\\Componentes Principais}\par
 \vspace{4mm}
 {\color{muted}\large Da intuição geométrica à\\implementação em Python}\par
 \vspace{9mm}
-{\color{navy}\small\bfseries Isaac · Tonhão · João Pedro}\par
+{\color{navy}\small\bfseries João Pedro Moreira, Isaac Duarte e Antônio Lucas Barbosa}\par
 {\color{muted}\small IFCE  /  Ciência da Computação}
 \column{.41\textwidth}
 \centering
 \fcolorbox{soft}{soft}{\includegraphics[width=.96\linewidth]{assets/pca-iris.jpg}}\par
 \vspace{2mm}
-{\color{muted}\scriptsize IRIS  ·  4 ATRIBUTOS  $\longrightarrow$  3 COMPONENTES}\par
+{\color{muted}\scriptsize Conjunto Iris: de 4 atributos para 3 componentes}\par
 \end{columns}
 \vfill
 \end{frame}
@@ -160,7 +158,7 @@ Subtraímos a média de cada coluna:
 \Xc = X-\mathbf{1}\vct{\mu}^{\top}.
 \]
 \begin{center}
-$(1,2,3)\ \longmapsto\ (-1,0,1)$
+Exemplo: $(1,2,3)$ passa a $(-1,0,1)$.
 \end{center}
 A média passa a ser zero.
 \column{.47\textwidth}
@@ -181,8 +179,8 @@ Sem padronizar, a escala da renda pode dominar o resultado.
 \textbf{Exemplo com três observações e dois atributos:}
 \[
 \underbrace{\begin{bmatrix}1&1\\2&3\\3&2\end{bmatrix}}_{X}
-\quad\xrightarrow{\;\vct{\mu}=(2,2)^\top\;}
-\quad\underbrace{\begin{bmatrix}-1&-1\\0&1\\1&0\end{bmatrix}}_{\Xc}
+\quad\text{com média }\vct{\mu}=(2,2)^\top:\quad
+\underbrace{\begin{bmatrix}-1&-1\\0&1\\1&0\end{bmatrix}}_{\Xc}
 \]
 \[
 S=\frac{\Xc^{\top}\Xc}{n-1}
@@ -266,7 +264,7 @@ Usamos multiplicadores de Lagrange para impor a restrição $\|\vct{w}\|=1$.
 &=\vct{w}^{\top}S\vct{w}-\lambda(\vct{w}^{\top}\vct{w}-1)\\[3pt]
 \nabla_{\vct{w}}\mathcal{L}
 &=2S\vct{w}-2\lambda\vct{w}=0\\[3pt]
-&\Longrightarrow\quad \boxed{S\vct{w}=\lambda\vct{w}}.
+&\text{Logo,}\quad \boxed{S\vct{w}=\lambda\vct{w}}.
 \end{align*}
 Como $\vct{w}^{\top}\vct{w}=1$,
 \[
@@ -366,7 +364,7 @@ Somamos as proporções até alcançar um limiar escolhido.
 \item Projetar: $Z=\Xc W_2$.
 \item Validar com \texttt{PCA(n\_components=2)}.
 \end{enumerate}
-\textbf{30 atributos $\longrightarrow$ 2 PCs.}
+\textbf{Redução de 30 atributos para 2 componentes.}
 \end{columns}
 \end{frame}
 
