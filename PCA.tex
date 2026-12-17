@@ -1,0 +1,398 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,bm,booktabs,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usetheme{Boadilla}
+\usefonttheme{professionalfonts}
+\definecolor{navy}{HTML}{162B43}
+\definecolor{teal}{HTML}{007B77}
+\definecolor{rust}{HTML}{C96C35}
+\definecolor{soft}{HTML}{E7F3F1}
+\definecolor{muted}{HTML}{526578}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{normal text}{fg=navy,bg=white}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{block title}{fg=white,bg=teal}
+\setbeamercolor{block body}{fg=navy,bg=soft}
+\setbeamercolor{alerted text}{fg=rust}
+\setbeamercolor{palette primary}{fg=white,bg=navy}
+\setbeamercolor{palette secondary}{fg=white,bg=teal}
+\setbeamercolor{palette tertiary}{fg=white,bg=navy}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{itemize item}{\color{teal}\small$\blacktriangleright$}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\setbeamertemplate{footline}{\leavevmode\hbox{%
+\begin{beamercolorbox}[wd=.76\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=7mm]{palette primary}\small PCA\quad\textbar\quad IFCE\quad\textbar\quad\insertsectionhead\end{beamercolorbox}%
+\begin{beamercolorbox}[wd=.24\paperwidth,ht=2.7ex,dp=1.1ex,rightskip=7mm plus1fil]{palette secondary}\hfill\small\insertframenumber/\inserttotalframenumber\end{beamercolorbox}}}
+\newcommand{\fonte}[1]{\par\vfill{\tiny\color{muted} #1}}
+\newcommand{\Xc}{X_{c}}
+\newcommand{\vct}[1]{\bm{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\takeaway}[1]{\begin{block}{}#1\end{block}}
+\title[PCA]{Análise de Componentes Principais}
+\subtitle{Da intuição geométrica à implementação em Python}
+\author{Isaac \and Tonhão \and João Pedro}
+\institute{Instituto Federal do Ceará \textbullet\ Ciência da Computação}
+\date{}
+\begin{document}
+
+\section{Intuição e fundamentos}
+\begin{frame}[plain]
+\begin{columns}[c,onlytextwidth]
+\column{.54\textwidth}
+{\color{teal}\large ANÁLISE DE DADOS}\par\medskip
+{\usebeamerfont{title}\color{navy}\Huge\bfseries Análise de Componentes Principais}\par\medskip
+{\color{teal}\Large\textbf{PCA}}\par\medskip
+{\large Da intuição geométrica à implementação em Python}\par\bigskip
+{\small Isaac, Tonhão e João Pedro\\
+IFCE -- Ciência da Computação}
+\column{.43\textwidth}
+\centering
+\includegraphics[width=\linewidth]{assets/pca-iris.jpg}\par
+\smallskip{\small Iris: 4 atributos projetados em 3 componentes.}\par
+{\tiny\color{muted} Fonte: scikit-learn, PCA on Iris Dataset.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Por que reduzir a dimensionalidade?}
+\begin{columns}[T,onlytextwidth]
+\column{.55\textwidth}
+\textbf{Dimensionalidade} é o número de atributos de cada observação.
+\medskip
+\begin{center}
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}]
+\node (h) at (0,1) {Altura};
+\node (w) at (0,0) {Largura};
+\node (l) at (0,-1) {Comprimento};
+\node[draw=teal,fill=soft,rounded corners,minimum width=2.7cm,minimum height=1.2cm,align=center] (p) at (3.7,0) {\textbf{PC1}\\Tamanho geral};
+\draw[->,teal,thick] (h.east) -- (p.west);
+\draw[->,teal,thick] (w.east) -- (p.west);
+\draw[->,teal,thick] (l.east) -- (p.west);
+\end{tikzpicture}
+\end{center}
+{\small Exemplo hipotético: medidas correlacionadas podem ser resumidas por uma combinação linear.}
+\column{.40\textwidth}
+\textbf{Maldição da dimensionalidade}\par\medskip
+Com cinco intervalos por atributo:
+\[
+\begin{array}{rl}
+2\text{ dimensões:} & 5^2=25\\[2pt]
+10\text{ dimensões:} & 5^{10}=9\,765\,625
+\end{array}
+\]
+\small Cada nova dimensão aumenta o espaço a explorar; amostras podem se tornar esparsas.
+\end{columns}
+\takeaway{\textbf{Objetivo do PCA:} construir menos variáveis, preservando a maior variância possível.}
+\fonte{Jolliffe e Cadima (2016), DOI: 10.1098/rsta.2015.0202. Exemplo ilustrativo.}
+\end{frame}
+
+\begin{frame}{Intuição geométrica: mudar os eixos}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\centering\textbf{Antes: atributos originais}\par\smallskip
+\begin{tikzpicture}[scale=.78,>=Latex]
+\draw[->,muted] (-2.8,0)--(2.8,0) node[right] {$x_1$};
+\draw[->,muted] (0,-2.3)--(0,2.3) node[above] {$x_2$};
+\foreach \x/\y in {-2/-1.7,-1.6/-1.2,-1.1/-.7,-.5/-.8,.3/.2,.8/1,1.3/.9,2/1.7}{
+\fill[navy] ({\x+.1},{\y+.075}) circle (2.2pt);}
+\draw[teal,thick,dashed](-2.5,-2.0957)--(2.5,2.0957);
+\end{tikzpicture}
+\column{.47\textwidth}
+\centering\textbf{Depois: componentes principais}\par\smallskip
+\begin{tikzpicture}[scale=.78,>=Latex]
+\draw[->,teal,very thick] (-3.1,0)--(3.1,0) node[right] {PC1};
+\draw[->,rust,thick] (0,-2.3)--(0,2.3) node[above] {PC2};
+\foreach \x/\y in {-2/-1.7,-1.6/-1.2,-1.1/-.7,-.5/-.8,.3/.2,.8/1,1.3/.9,2/1.7}{
+\pgfmathsetmacro{\u}{.76634*(\x+.1)+.64243*(\y+.075)}
+\pgfmathsetmacro{\v}{-.64243*(\x+.1)+.76634*(\y+.075)}
+\fill[navy] (\u,\v) circle (2.2pt);}
+\end{tikzpicture}
+\end{columns}
+\begin{itemize}
+\item PC1 é a direção de maior dispersão dos pontos; PC2 é perpendicular.
+\item Se mantivermos as duas componentes, apenas mudamos a base. Descartar PC2 reduz a dimensão.
+\end{itemize}
+\fonte{Diagrama de PCA calculado sobre oito pontos ilustrativos, após centralização.}
+\end{frame}
+
+\begin{frame}{Variância, covariância e correlação}
+\begin{columns}[c,onlytextwidth]
+\column{.53\textwidth}
+\textbf{Variância:} dispersão de uma variável.
+\[
+s_x^2=\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}
+\]
+\textbf{Covariância:} variação conjunta.
+\[
+s_{xy}=\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{n-1}
+\]
+\textbf{Correlação:} associação linear normalizada.
+\[
+r_{xy}=\frac{s_{xy}}{s_xs_y}\in[-1,1]
+\]
+\column{.44\textwidth}
+\centering
+\includegraphics[width=\linewidth]{assets/pca-corr.jpg}
+\par\medskip
+\small $r=0$ não exclui relações não lineares.
+\end{columns}
+\fonte{Figura: Denis Boigelot e Imagecreator, Correlation examples2, Wikimedia Commons, CC0.}
+\end{frame}
+
+\begin{frame}{Preparação: centralizar e padronizar}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\textbf{Centralização}\par
+Subtraímos a média de cada coluna:
+\[
+\Xc = X-\mathbf{1}\vct{\mu}^{\top}.
+\]
+\begin{center}
+$(1,2,3)\ \longmapsto\ (-1,0,1)$
+\end{center}
+A média passa a ser zero.
+\column{.47\textwidth}
+\textbf{Padronização}\par
+Dividimos também pelo desvio padrão:
+\[
+\boxed{z_{ij}=\frac{x_{ij}-\mu_j}{s_j}}
+\]
+Exemplo: idade (anos) e renda (reais).
+\par\medskip
+Sem padronizar, a escala da renda pode dominar o resultado.
+\end{columns}
+\takeaway{Centralize antes do PCA. Padronize quando as escalas diferirem e isso fizer sentido para o problema.}
+\fonte{Jolliffe e Cadima (2016).}
+\end{frame}
+
+\section{Fundamentos matemáticos}
+\begin{frame}{A matriz de covariância}
+\textbf{Exemplo com três observações e dois atributos:}
+\[
+\underbrace{\begin{bmatrix}1&1\\2&3\\3&2\end{bmatrix}}_{X}
+\quad\xrightarrow{\;\vct{\mu}=(2,2)^\top\;}
+\quad\underbrace{\begin{bmatrix}-1&-1\\0&1\\1&0\end{bmatrix}}_{\Xc}
+\]
+\[
+S=\frac{\Xc^{\top}\Xc}{n-1}
+=\frac{1}{2}
+\begin{bmatrix}-1&0&1\\-1&1&0\end{bmatrix}
+\begin{bmatrix}-1&-1\\0&1\\1&0\end{bmatrix}
+=\boxed{\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}}.
+\]
+\begin{itemize}
+\item Na diagonal: variância de cada atributo ($1$ e $1$).
+\item Fora da diagonal: covariância entre os atributos ($0{,}5$).
+\end{itemize}
+\takeaway{A matriz $S$ é simétrica e contém a estrutura de variabilidade linear dos dados.}
+\fonte{Exemplo numérico próprio; Jolliffe e Cadima (2016).}
+\end{frame}
+
+\begin{frame}{Autovalores e autovetores}
+\begin{columns}[c,onlytextwidth]
+\column{.45\textwidth}
+\centering
+\includegraphics[width=.84\linewidth]{assets/pca-pca.jpg}
+\column{.51\textwidth}
+\textbf{Autovetor } $\vct{v}$\par
+Direção de um novo eixo.
+\medskip
+
+\textbf{Autovalor } $\lambda$\par
+Variância ao longo desse eixo para $\|\vct{v}\|=1$.
+\[
+\boxed{S\vct{v}=\lambda\vct{v}}
+\]
+O maior autovalor corresponde à primeira componente principal (PC1).
+\end{columns}
+\fonte{Figura: Nicoguaro, GaussianScatterPCA, Wikimedia Commons, CC BY 4.0.}
+\end{frame}
+
+\begin{frame}{Como encontrar a direção de PC1?}
+\begin{columns}[c,onlytextwidth]
+\column{.46\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.35,>=Latex]
+\draw[->,muted] (-1.65,0)--(1.65,0) node[right] {$x_1$};
+\draw[->,muted] (0,-1.5)--(0,1.5) node[above] {$x_2$};
+\draw[->,very thick,teal](-1.35,-1.35)--(1.35,1.35) node[above right] {PC1};
+\draw[->,thick,rust](0,0)--(-1.15,1.15) node[above left] {PC2};
+\draw[muted,dashed] (0,1)--(.5,.5);
+\draw[muted,dashed] (1,0)--(.5,.5);
+\foreach \x/\y in {-1/-1,0/1,1/0}{\fill[navy] (\x,\y) circle(2.4pt);}
+\fill[teal] (.5,.5) circle(2.4pt);
+\draw[teal] (.45,0) arc[start angle=0,end angle=45,radius=.45];
+\node[teal,font=\small] at (.68,.18) {$45^\circ$};
+\end{tikzpicture}
+\column{.48\textwidth}
+\begin{enumerate}
+\item Escolhemos uma direção unitária $\vct{w}$.
+\item Projetamos os pontos nela.
+\item Medimos a variância das projeções.
+\item Buscamos a direção que maximiza essa variância.
+\end{enumerate}
+\[
+\vct{z}=\Xc\vct{w}
+\]
+\end{columns}
+\takeaway{No PCA, a direção é calculada matematicamente; não precisamos testar todos os ângulos.}
+\fonte{Diagrama do exemplo numérico do slide 6.}
+\end{frame}
+
+\begin{frame}{Derivação I: da projeção à variância}
+Como as colunas de $\Xc$ já estão centralizadas, a projeção também tem média zero.
+\begin{align*}
+\vct{z}&=\Xc\vct{w} &&\text{projeção}\\[2pt]
+\operatorname{Var}(\vct{z})&=\frac{\vct{z}^{\top}\vct{z}}{n-1} &&\text{variância amostral}\\[2pt]
+&=\frac{\vct{w}^{\top}\Xc^{\top}\Xc\vct{w}}{n-1} &&\text{substituindo }\vct{z}\\[2pt]
+&=\boxed{\vct{w}^{\top}S\vct{w}} &&\text{pela definição de } S
+\end{align*}
+\takeaway{Problema de otimização:
+$\displaystyle \max_{\vct{w}}\;\vct{w}^{\top}S\vct{w}\quad\text{sujeito a}\quad\vct{w}^{\top}\vct{w}=1.$}
+\fonte{Jolliffe e Cadima (2016). A restrição impede aumentar artificialmente a variância pela escala de $w$.}
+\end{frame}
+
+\begin{frame}{Derivação II: por que surgem os autovalores?}
+Usamos multiplicadores de Lagrange para impor a restrição $\|\vct{w}\|=1$.
+\begin{align*}
+\mathcal{L}(\vct{w},\lambda)
+&=\vct{w}^{\top}S\vct{w}-\lambda(\vct{w}^{\top}\vct{w}-1)\\[3pt]
+\nabla_{\vct{w}}\mathcal{L}
+&=2S\vct{w}-2\lambda\vct{w}=0\\[3pt]
+&\Longrightarrow\quad \boxed{S\vct{w}=\lambda\vct{w}}.
+\end{align*}
+Como $\vct{w}^{\top}\vct{w}=1$,
+\[
+\operatorname{Var}(\vct{z})=\vct{w}^{\top}S\vct{w}
+=\lambda\vct{w}^{\top}\vct{w}=\lambda.
+\]
+\takeaway{O maior $\lambda$ maximiza a variância. Como $S$ é simétrica, podemos escolher os autovetores ortonormais.}
+\fonte{Jolliffe e Cadima (2016), DOI: 10.1098/rsta.2015.0202.}
+\end{frame}
+
+\section{Transformação e aplicações}
+\begin{frame}{Transformação matricial}
+Ordenamos os autovalores: $\lambda_1\geq\lambda_2\geq\cdots\geq\lambda_p$.
+\[
+W_k=\begin{bmatrix}\vct{v}_1&\vct{v}_2&\cdots&\vct{v}_k\end{bmatrix}
+\in\R^{p\times k}
+\]
+\begin{center}
+\begin{tikzpicture}[every node/.style={align=center,font=\small},>=Latex]
+\node[draw=muted,fill=soft,minimum height=1.55cm,minimum width=3cm] (a) at (0,0) {\Large$\Xc$\\$n\times p$\\dados centralizados};
+\node at (2.05,0) {\Large$\times$};
+\node[draw=muted,fill=soft,minimum height=1.55cm,minimum width=2.8cm] (b) at (4,0) {\Large$W_k$\\$p\times k$\\nova base};
+\node at (5.9,0) {\Large$=$};
+\node[draw=teal,fill=soft,minimum height=1.55cm,minimum width=2.8cm] (c) at (7.8,0) {\Large$Z$\\$n\times k$\\dados reduzidos};
+\end{tikzpicture}
+\end{center}
+\[
+\boxed{Z=\Xc W_k}\qquad
+\widehat{X}=ZW_k^\top+\mathbf{1}\vct{\mu}^\top
+\]
+\small Se $k<p$, a reconstrução é aproximada, salvo se as direções descartadas tiverem variância zero. Se houve padronização, invertemos também a escala.
+\fonte{Jolliffe e Cadima (2016).}
+\end{frame}
+
+\begin{frame}{Exemplo manual: de duas dimensões para uma}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{1. Autovalores}\par
+\[
+S=\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}
+\]
+\[
+\det(S-\lambda I)=(1-\lambda)^2-0{,}25=0
+\]
+\[
+\lambda_1=1{,}5,\qquad \lambda_2=0{,}5
+\]
+\textbf{2. Autovetor de PC1}\par
+{\small $(S-1{,}5I)\vct{v}=0\Rightarrow v_x=v_y$.}\par
+\[
+\vct{v}_1=\frac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}
+\]
+\column{.48\textwidth}
+\textbf{3. Projeção dos dados}\par
+{\small\[
+Z=\Xc\vct{v}_1=
+\begin{bmatrix}-1&-1\\0&1\\1&0\end{bmatrix}
+\frac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}
+=\begin{bmatrix}-\sqrt{2}\\1/\sqrt{2}\\1/\sqrt{2}\end{bmatrix}.
+\]}
+\textbf{4. Variância preservada}\par
+\[
+\frac{1{,}5}{1{,}5+0{,}5}=\boxed{75\%}
+\]
+\small Três observações, agora com apenas uma componente.
+\end{columns}
+\fonte{Cálculos do exemplo do slide 6.}
+\end{frame}
+
+\begin{frame}{Como escolher o número de componentes?}
+\begin{columns}[c,onlytextwidth]
+\column{.59\textwidth}
+\includegraphics[width=\linewidth]{assets/variancia.pdf}
+\column{.37\textwidth}
+\textbf{Variância explicada}\par
+\[
+r_i=\frac{\lambda_i}{\sum_{j=1}^{p}\lambda_j}
+\]
+\[
+R_k=\sum_{i=1}^{k}r_i
+\]
+Somamos as proporções até alcançar um limiar escolhido.
+\begin{block}{Exemplo real}
+2 PCs: $63{,}2\%$\\
+10 PCs: $95{,}2\%$
+\end{block}
+\end{columns}
+\fonte{Cálculo com Wisconsin Breast Cancer, 569 observações e 30 atributos padronizados; scikit-learn.}
+\end{frame}
+
+\begin{frame}{Aplicação em Python: dataset Wisconsin}
+\begin{columns}[c,onlytextwidth]
+\column{.54\textwidth}
+\includegraphics[width=\linewidth]{assets/wisconsin.pdf}
+\column{.42\textwidth}
+\textbf{569 observações, 30 atributos}
+\begin{enumerate}
+\item Padronizar as colunas.
+\item Calcular $S=\Xc^\top\Xc/(n-1)$.
+\item Encontrar e ordenar autovalores e autovetores (NumPy).
+\item Projetar: $Z=\Xc W_2$.
+\item Validar com \texttt{PCA(n\_components=2)}.
+\end{enumerate}
+\textbf{30 atributos $\longrightarrow$ 2 PCs.}
+\end{columns}
+\fonte{Dataset: scikit-learn, load\_breast\_cancer. Gráfico calculado com todas as observações; análise educacional, não diagnóstico.}
+\end{frame}
+
+\begin{frame}{Aplicações, vantagens e limitações}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.57\textwidth}
+\textbf{Vantagens}
+\begin{itemize}
+\item Menos variáveis e menor custo de processamento.
+\item Visualização em duas ou três dimensões.
+\item Componentes sem correlação linear.
+\end{itemize}
+\textbf{Limitações}
+\begin{itemize}
+\item Sensibilidade à escala e a valores atípicos.
+\item Representação de relações lineares.
+\item Componentes podem ser difíceis de interpretar.
+\end{itemize}
+\column{.39\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=2.9cm,keepaspectratio]{assets/pca-eigenfaces.jpg}\par
+\smallskip
+\small Eigenfaces: componentes de imagens faciais.\par\medskip
+Outros usos: compressão e bioinformática.
+\end{columns}
+\takeaway{PCA reduz dimensões preservando variância, mas variância não garante relevância para classificação.}
+\fonte{Jolliffe e Cadima (2016); scikit-learn, Faces recognition example using eigenfaces (BSD-3-Clause).}
+\end{frame}
+\end{document}
