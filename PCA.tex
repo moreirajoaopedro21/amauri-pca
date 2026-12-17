@@ -20,6 +20,9 @@
 \setbeamercolor{palette primary}{fg=white,bg=navy}
 \setbeamercolor{palette secondary}{fg=white,bg=teal}
 \setbeamercolor{palette tertiary}{fg=white,bg=navy}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{block body}{size=\small}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{blocks}[default]
 \setbeamertemplate{itemize item}{\color{teal}\small$\blacktriangleright$}
@@ -38,7 +41,8 @@
 \newcommand{\Xc}{X_{c}}
 \newcommand{\vct}[1]{\bm{#1}}
 \newcommand{\R}{\mathbb{R}}
-\newcommand{\takeaway}[1]{\begin{block}{}#1\end{block}}
+\newcommand{\cardtitle}[1]{{\color{teal}\footnotesize\bfseries #1}}
+\newcommand{\takeaway}[1]{\begin{block}{}{\small #1}\end{block}}
 \title[PCA]{Análise de Componentes Principais}
 \subtitle{Da intuição geométrica à implementação em Python}
 \author{João Pedro Moreira \and Isaac Duarte \and Antônio Lucas Barbosa}
@@ -61,7 +65,7 @@
 \centering
 \fcolorbox{soft}{soft}{\includegraphics[width=.96\linewidth]{assets/pca-iris.jpg}}\par
 \vspace{2mm}
-{\color{muted}\scriptsize Conjunto Iris: de 4 atributos para 3 componentes}\par
+{\color{muted}\footnotesize Conjunto Iris: de 4 atributos para 3 componentes}\par
 \end{columns}
 \vfill
 \end{frame}
@@ -128,29 +132,41 @@ Com cinco intervalos por atributo:
 \begin{frame}{Três medidas, três perguntas}
 \begin{columns}[T,onlytextwidth]
 \column{.32\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
-{\color{teal}\bfseries 1. VARIÂNCIA}\par\smallskip
+\begin{beamercolorbox}[wd=\linewidth,ht=3.6cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\small
+\cardtitle{1. VARIÂNCIA}\par\smallskip
 \textbf{Uma variável:} quanto ela se espalha?\par\smallskip
-\centering $s_x^2=\dfrac{\sum_i(x_i-\bar{x})^2}{n-1}$\par\smallskip
-\raggedright\scriptsize Unidade ao quadrado.
+\centering
+{\footnotesize $s_x^2=\dfrac{\sum_i(x_i-\bar{x})^2}{n-1}$}\par\smallskip
+\raggedright\footnotesize Unidade ao quadrado.
 \end{beamercolorbox}
 \column{.32\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
-{\color{teal}\bfseries 2. COVARIÂNCIA}\par\smallskip
+\begin{beamercolorbox}[wd=\linewidth,ht=3.6cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\small
+\cardtitle{2. COVARIÂNCIA}\par\smallskip
 \textbf{Duas variáveis:} elas variam juntas?\par\smallskip
-\centering $s_{xy}=\dfrac{\sum_i(x_i-\bar{x})(y_i-\bar{y})}{n-1}$\par\smallskip
-\raggedright\scriptsize O sinal indica a direção; depende das escalas.
+\centering
+{\footnotesize
+\[
+\begin{aligned}
+s_{xy}&=\frac{1}{n-1}\sum_i\\[-2pt]
+&\qquad (x_i-\bar{x})(y_i-\bar{y})
+\end{aligned}
+\]
+}\vspace{-1mm}
+\raggedright\footnotesize O sinal indica a direção; depende das escalas.
 \end{beamercolorbox}
 \column{.32\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
-{\color{teal}\bfseries 3. CORRELAÇÃO}\par\smallskip
+\begin{beamercolorbox}[wd=\linewidth,ht=3.6cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\small
+\cardtitle{3. CORRELAÇÃO}\par\smallskip
 \textbf{Associação linear:} quão forte e em que direção?\par\smallskip
-\centering $r_{xy}=\dfrac{s_{xy}}{s_xs_y}\in[-1,1]$\par\smallskip
-\raggedright\scriptsize Sem unidade; permite comparar escalas.
+\centering {\footnotesize $r_{xy}=\dfrac{s_{xy}}{s_xs_y}\in[-1,1]$}\par\smallskip
+\raggedright\footnotesize Sem unidade; permite comparar escalas.
 \end{beamercolorbox}
 \end{columns}
 \vfill
-\centering\small $r=0$ significa ausência de associação linear, mas não descarta relações não lineares.
+\centering\footnotesize $r=0$ significa ausência de associação linear, mas não descarta relações não lineares.
 \end{frame}
 
 \begin{frame}{Preparação: centralizar e padronizar}
@@ -159,20 +175,22 @@ Com cinco intervalos por atributo:
 \vspace{2mm}
 \begin{columns}[T,onlytextwidth]
 \column{.47\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=1.5ex,rounded=true]{block body}
-{\color{teal}\bfseries CENTRALIZAR}\hfill{\scriptsize tira o deslocamento}\par\medskip
+\begin{beamercolorbox}[wd=\linewidth,ht=4.2cm,dp=0pt,sep=1.3ex,rounded=true]{block body}
+\small
+\cardtitle{CENTRALIZAR}\hfill{\footnotesize tira o deslocamento}\par\medskip
 \centering
 \begin{tikzpicture}[>=Latex, every node/.style={font=\small}]
 \node (a) at (0,0) {$[10,\;20,\;30]$};
 \node[draw=teal,fill=white,rounded corners,inner sep=4pt] (b) at (3.1,0) {$[-10,\;0,\;10]$};
-\draw[->,thick,teal] (a.east)--node[above,align=center,font=\scriptsize]{subtrai\\ $\mu=20$}(b.west);
+\draw[->,thick,teal] (a.east)--node[above,align=center,font=\footnotesize]{subtrai\\ $\mu=20$}(b.west);
 \end{tikzpicture}
 \par\smallskip
 Média $0$; a unidade e o espalhamento continuam os mesmos.
 \end{beamercolorbox}
 \column{.47\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=1.5ex,rounded=true]{block body}
-{\color{teal}\bfseries PADRONIZAR}\hfill{\scriptsize tira a unidade de medida}\par\medskip
+\begin{beamercolorbox}[wd=\linewidth,ht=4.2cm,dp=0pt,sep=1.3ex,rounded=true]{block body}
+\small
+\cardtitle{PADRONIZAR}\hfill{\footnotesize tira a unidade de medida}\par\medskip
 \centering
 \[
 z_{ij}=\frac{x_{ij}-\mu_j}{s_j}
@@ -206,9 +224,9 @@ Média $0$ e desvio padrão $1$.
 \[
 \Xc^\top\Xc=\begin{bmatrix}2&1\\1&2\end{bmatrix}
 \]
-\scriptsize Diagonal: soma dos quadrados. Fora dela: soma dos produtos cruzados.
+\footnotesize Diagonal: soma dos quadrados. Fora dela: soma dos produtos cruzados.
 \column{.08\textwidth}
-\centering\Large$\div 2$\par\scriptsize $n-1$
+\centering\Large$\div 2$\par\footnotesize $n-1$
 \column{.43\textwidth}
 \centering
 \textbf{Essa é a covariância amostral}\par\smallskip
@@ -216,7 +234,7 @@ Média $0$ e desvio padrão $1$.
 S=\frac{\Xc^\top\Xc}{n-1}
 =\boxed{\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}}
 \]
-\scriptsize Variâncias na diagonal; covariância fora dela.
+\footnotesize Variâncias na diagonal; covariância fora dela.
 \end{columns}
 \vfill
 \takeaway{A matriz $S$ resume quanto cada atributo varia e quanto cada par varia em conjunto.}
@@ -228,16 +246,18 @@ S=\frac{\Xc^\top\Xc}{n-1}
 \centering
 \includegraphics[width=.95\linewidth]{assets/pca-pca.jpg}
 \column{.53\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
-\textbf{Autovetor $\vct{v}$}\par
+\begin{beamercolorbox}[wd=\linewidth,ht=1.7cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\small
+\cardtitle{AUTOVETOR $\vct{v}$}\par
 Aponta a direção de um novo eixo.
 \end{beamercolorbox}
-\vspace{2mm}
-\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
-\textbf{Autovalor $\lambda$}\par
+\vspace{1mm}
+\begin{beamercolorbox}[wd=\linewidth,ht=1.7cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\small
+\cardtitle{AUTOVALOR $\lambda$}\par
 Indica quanta variância existe nessa direção, se $\|\vct{v}\|=1$.
 \end{beamercolorbox}
-\vspace{2mm}
+\vspace{1mm}
 \centering A equação que liga os dois:
 \[
 \boxed{S\vct{v}=\lambda\vct{v}}
@@ -258,7 +278,7 @@ Indica quanta variância existe nessa direção, se $\|\vct{v}\|=1$.
 \foreach \x/\y in {-1.6/-1.2,-1.1/-.9,-.6/-.45,.3/.25,.8/.6,1.4/1.05}{\fill[navy] (\x,\y) circle(2.2pt);}
 \draw[navy,dashed] (.8,.6)--(.7,.525);
 \fill[rust] (.7,.525) circle(2.1pt);
-\node[font=\scriptsize,muted] at (1.3,.25) {projeção};
+\node[font=\footnotesize,muted] at (1.3,.25) {projeção};
 \end{tikzpicture}
 \column{.48\textwidth}
 \textbf{A ideia é comparar direções:}
@@ -357,27 +377,29 @@ W_k=\begin{bmatrix}\vct{v}_1&\vct{v}_2&\cdots&\vct{v}_k\end{bmatrix}
 
 \begin{frame}{Exemplo completo: de 2 atributos para PC1}
 \small Usamos os mesmos três pontos do exemplo da matriz de covariância.
-\vspace{1mm}
+\vspace{.5mm}
 \begin{columns}[T,onlytextwidth]
 \column{.30\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
-{\color{teal}\bfseries 1 \quad MAIOR VARIÂNCIA}\par\smallskip
+\begin{beamercolorbox}[wd=\linewidth,ht=3.2cm,dp=0pt,sep=.9ex,rounded=true]{block body}
+\small
+\cardtitle{1 \quad MAIOR VARIÂNCIA}\par\smallskip
 \centering
 $S=\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}$\par\smallskip
-{\scriptsize $(1-\lambda)^2-0{,}25=0$}\par
+{\footnotesize $(1-\lambda)^2-0{,}25=0$}\par
 $\lambda_1=1{,}5$\qquad $\lambda_2=0{,}5$
 \end{beamercolorbox}
 \column{.30\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
-{\color{teal}\bfseries 2 \quad DIREÇÃO PC1}\par\smallskip
+\begin{beamercolorbox}[wd=\linewidth,ht=3.2cm,dp=0pt,sep=.9ex,rounded=true]{block body}
+\small
+\cardtitle{2 \quad DIREÇÃO PC1}\par\smallskip
 \centering
-{\scriptsize $(S-\lambda_1 I)\vct{v}=0\;\Rightarrow\;v_x=v_y$}\par\smallskip
+{\footnotesize $(S-\lambda_1 I)\vct{v}=0$\par $\Rightarrow\;v_x=v_y$}\par\smallskip
 $\vct{v}_1=\dfrac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}$\par\smallskip
-As duas variáveis pesam igualmente.
 \end{beamercolorbox}
 \column{.36\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
-{\color{teal}\bfseries 3 \quad VARIÂNCIA RETIDA}\par\smallskip
+\begin{beamercolorbox}[wd=\linewidth,ht=3.2cm,dp=0pt,sep=.9ex,rounded=true]{block body}
+\small
+\cardtitle{3 \quad VARIÂNCIA RETIDA}\par\smallskip
 \centering
 \Large\bfseries $\dfrac{1{,}5}{1{,}5+0{,}5}=75\%$\par\smallskip
 \begin{tikzpicture}[x=3.2cm,y=4mm]
@@ -388,7 +410,7 @@ As duas variáveis pesam igualmente.
 \end{tikzpicture}
 \end{beamercolorbox}
 \end{columns}
-\vspace{1mm}
+\vspace{.5mm}
 \begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
 \textbf{Projetar cada ponto na direção PC1}:
 \[
@@ -397,7 +419,7 @@ As duas variáveis pesam igualmente.
 (1,0)\mapsto\frac{1}{\sqrt{2}}
 \]
 \end{beamercolorbox}
-\centering\small Três observações em uma só coordenada; a componente preserva 75\% da variância total.
+\centering\footnotesize Três observações em uma só coordenada; a componente preserva 75\% da variância total.
 \end{frame}
 
 \begin{frame}{Como escolher o número de componentes?}

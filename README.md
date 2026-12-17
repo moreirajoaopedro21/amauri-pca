@@ -3,10 +3,6 @@ Importe o ZIP como projeto no Overleaf e defina `PCA.tex` como documento princip
 
 O notebook `PCA_demonstracao.ipynb` pode ser aberto no Google Colab.
 
-## Release automática
-
-Cada push na branch `main` compila `PCA.tex` e publica `PCA.pdf` na release `Nightly` (tag `nightly`). A release é atualizada automaticamente pelo GitHub Actions.
-
 ## Referências
 - Jolliffe, I. T.; Cadima, J. (2016). Principal component analysis: a review and recent developments. https://doi.org/10.1098/rsta.2015.0202
 - Scikit-learn, PCA: https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html
