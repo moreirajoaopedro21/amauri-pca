@@ -1,5 +1,5 @@
 # PCA — apresentação em LaTeX Beamer
-Importe o ZIP como projeto no Overleaf e defina `PCA.tex` como documento principal. Compile com pdfLaTeX. Localmente: execute `pdflatex PCA.tex` duas vezes para atualizar a numeração.
+O projeto inclui a apresentação Beamer (`PCA.tex`) e um relatório ilustrado (`relatorio.tex`). Para compilar os dois PDFs localmente, execute `make run`.
 
 O notebook `PCA_demonstracao.ipynb` pode ser aberto no Google Colab.
 

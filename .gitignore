@@ -9,3 +9,11 @@ PCA.toc
 PCA.vrb
 PCA.xdv
 PCA.synctex.gz
+
+# Relatório em LaTeX
+relatorio.pdf
+relatorio.aux
+relatorio.log
+relatorio.out
+relatorio.toc
+relatorio.synctex.gz

@@ -21,6 +21,12 @@ jobs:
           root_file: PCA.tex
           args: -pdf -interaction=nonstopmode -halt-on-error
 
+      - name: Compile report
+        uses: xu-cheng/latex-action@v4
+        with:
+          root_file: relatorio.tex
+          args: -pdf -interaction=nonstopmode -halt-on-error
+
       - name: Publish nightly release
         uses: softprops/action-gh-release@v3
         with:
@@ -28,4 +34,6 @@ jobs:
           name: Nightly
           prerelease: false
           make_latest: false
-          files: PCA.pdf
+          files: |
+            PCA.pdf
+            relatorio.pdf

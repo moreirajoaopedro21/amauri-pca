@@ -42,6 +42,13 @@
 \newcommand{\vct}[1]{\bm{#1}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\cardtitle}[1]{{\color{teal}\footnotesize\bfseries #1}}
+\newenvironment{equalcard}[1]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=1ex,rounded=true]{block body}%
+  \begin{minipage}[t][#1][t]{\dimexpr\linewidth-2ex\relax}%
+}{%
+  \end{minipage}%
+  \end{beamercolorbox}%
+}
 \newcommand{\takeaway}[1]{\begin{block}{}{\small #1}\end{block}}
 \title[PCA]{Análise de Componentes Principais}
 \subtitle{Da intuição geométrica à implementação em Python}
@@ -132,41 +139,38 @@ Com cinco intervalos por atributo:
 \begin{frame}{Três medidas, três perguntas}
 \begin{columns}[T,onlytextwidth]
 \column{.32\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=3.6cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\begin{equalcard}{3cm}
 \small
 \cardtitle{1. VARIÂNCIA}\par\smallskip
+\raggedright
 \textbf{Uma variável:} quanto ela se espalha?\par\smallskip
 \centering
 {\footnotesize $s_x^2=\dfrac{\sum_i(x_i-\bar{x})^2}{n-1}$}\par\smallskip
 \raggedright\footnotesize Unidade ao quadrado.
-\end{beamercolorbox}
+\end{equalcard}
 \column{.32\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=3.6cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\begin{equalcard}{3cm}
 \small
 \cardtitle{2. COVARIÂNCIA}\par\smallskip
+\raggedright
 \textbf{Duas variáveis:} elas variam juntas?\par\smallskip
-\centering
-{\footnotesize
-\[
-\begin{aligned}
-s_{xy}&=\frac{1}{n-1}\sum_i\\[-2pt]
-&\qquad (x_i-\bar{x})(y_i-\bar{y})
-\end{aligned}
-\]
-}\vspace{-1mm}
-\raggedright\footnotesize O sinal indica a direção; depende das escalas.
-\end{beamercolorbox}
+\centering\footnotesize
+$s_{xy}=\frac{1}{n-1}\sum_i \Delta x_i\,\Delta y_i$\par\smallskip
+\raggedright
+\footnotesize $\Delta x_i,\Delta y_i$: desvios em relação às médias.
+\end{equalcard}
 \column{.32\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=3.6cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\begin{equalcard}{3cm}
 \small
 \cardtitle{3. CORRELAÇÃO}\par\smallskip
+\raggedright
 \textbf{Associação linear:} quão forte e em que direção?\par\smallskip
 \centering {\footnotesize $r_{xy}=\dfrac{s_{xy}}{s_xs_y}\in[-1,1]$}\par\smallskip
 \raggedright\footnotesize Sem unidade; permite comparar escalas.
-\end{beamercolorbox}
+\end{equalcard}
 \end{columns}
 \vfill
-\centering\footnotesize $r=0$ significa ausência de associação linear, mas não descarta relações não lineares.
+\centering\footnotesize Covariância: o sinal indica a direção; a magnitude depende da escala. $r=0$ não exclui relações não lineares.
 \end{frame}
 
 \begin{frame}{Preparação: centralizar e padronizar}
@@ -175,7 +179,7 @@ s_{xy}&=\frac{1}{n-1}\sum_i\\[-2pt]
 \vspace{2mm}
 \begin{columns}[T,onlytextwidth]
 \column{.47\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=4.2cm,dp=0pt,sep=1.3ex,rounded=true]{block body}
+\begin{equalcard}{3.2cm}
 \small
 \cardtitle{CENTRALIZAR}\hfill{\footnotesize tira o deslocamento}\par\medskip
 \centering
@@ -186,21 +190,17 @@ s_{xy}&=\frac{1}{n-1}\sum_i\\[-2pt]
 \end{tikzpicture}
 \par\smallskip
 Média $0$; a unidade e o espalhamento continuam os mesmos.
-\end{beamercolorbox}
+\end{equalcard}
 \column{.47\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=4.2cm,dp=0pt,sep=1.3ex,rounded=true]{block body}
+\begin{equalcard}{3.2cm}
 \small
 \cardtitle{PADRONIZAR}\hfill{\footnotesize tira a unidade de medida}\par\medskip
 \centering
-\[
-z_{ij}=\frac{x_{ij}-\mu_j}{s_j}
-\]
-Para a mesma coluna, $\mu=20$ e $s=10$:
-\[
-[10,\;20,\;30]\;\longrightarrow\;[-1,\;0,\;1]
-\]
+{$z_{ij}=\dfrac{x_{ij}-\mu_j}{s_j}$}\par\medskip
+$\mu=20$, $s=10$:\par\smallskip
+$[10,\;20,\;30]\;\longrightarrow\;[-1,\;0,\;1]$\par\smallskip
 Média $0$ e desvio padrão $1$.
-\end{beamercolorbox}
+\end{equalcard}
 \end{columns}
 \vfill
 \takeaway{Centralize sempre. Padronize quando diferenças de escala não devem dar mais peso a uma variável.}
@@ -246,17 +246,17 @@ S=\frac{\Xc^\top\Xc}{n-1}
 \centering
 \includegraphics[width=.95\linewidth]{assets/pca-pca.jpg}
 \column{.53\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=1.7cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\begin{equalcard}{1.2cm}
 \small
 \cardtitle{AUTOVETOR $\vct{v}$}\par
 Aponta a direção de um novo eixo.
-\end{beamercolorbox}
+\end{equalcard}
 \vspace{1mm}
-\begin{beamercolorbox}[wd=\linewidth,ht=1.7cm,dp=0pt,sep=1.2ex,rounded=true]{block body}
+\begin{equalcard}{1.2cm}
 \small
 \cardtitle{AUTOVALOR $\lambda$}\par
 Indica quanta variância existe nessa direção, se $\|\vct{v}\|=1$.
-\end{beamercolorbox}
+\end{equalcard}
 \vspace{1mm}
 \centering A equação que liga os dois:
 \[
@@ -380,26 +380,26 @@ W_k=\begin{bmatrix}\vct{v}_1&\vct{v}_2&\cdots&\vct{v}_k\end{bmatrix}
 \vspace{.5mm}
 \begin{columns}[T,onlytextwidth]
 \column{.30\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=3.2cm,dp=0pt,sep=.9ex,rounded=true]{block body}
+\begin{equalcard}{2.8cm}
 \small
-\cardtitle{1 \quad MAIOR VARIÂNCIA}\par\smallskip
+\cardtitle{1 \quad MAIOR VARIÂNCIA}\par\vspace{2mm}
 \centering
 $S=\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}$\par\smallskip
 {\footnotesize $(1-\lambda)^2-0{,}25=0$}\par
 $\lambda_1=1{,}5$\qquad $\lambda_2=0{,}5$
-\end{beamercolorbox}
+\end{equalcard}
 \column{.30\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=3.2cm,dp=0pt,sep=.9ex,rounded=true]{block body}
+\begin{equalcard}{2.8cm}
 \small
-\cardtitle{2 \quad DIREÇÃO PC1}\par\smallskip
+\cardtitle{2 \quad DIREÇÃO PC1}\par\vspace{2mm}
 \centering
 {\footnotesize $(S-\lambda_1 I)\vct{v}=0$\par $\Rightarrow\;v_x=v_y$}\par\smallskip
 $\vct{v}_1=\dfrac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}$\par\smallskip
-\end{beamercolorbox}
+\end{equalcard}
 \column{.36\textwidth}
-\begin{beamercolorbox}[wd=\linewidth,ht=3.2cm,dp=0pt,sep=.9ex,rounded=true]{block body}
+\begin{equalcard}{2.8cm}
 \small
-\cardtitle{3 \quad VARIÂNCIA RETIDA}\par\smallskip
+\cardtitle{3 \quad VARIÂNCIA RETIDA}\par\vspace{2mm}
 \centering
 \Large\bfseries $\dfrac{1{,}5}{1{,}5+0{,}5}=75\%$\par\smallskip
 \begin{tikzpicture}[x=3.2cm,y=4mm]
@@ -408,7 +408,7 @@ $\vct{v}_1=\dfrac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}$\par\smallskip
 \node[white,font=\scriptsize\bfseries] at (.375,.5) {PC1 75\%};
 \node[white,font=\scriptsize\bfseries] at (.875,.5) {PC2};
 \end{tikzpicture}
-\end{beamercolorbox}
+\end{equalcard}
 \end{columns}
 \vspace{.5mm}
 \begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
@@ -477,10 +477,14 @@ Somamos as proporções até alcançar um limiar escolhido.
 \end{itemize}
 \column{.39\textwidth}
 \centering
-\includegraphics[width=\linewidth,height=2.9cm,keepaspectratio]{assets/pca-eigenfaces.jpg}\par
+\includegraphics[width=\linewidth,height=2.2cm,keepaspectratio]{assets/pca-eigenfaces.jpg}\par
 \smallskip
-\small Eigenfaces: componentes de imagens faciais.\par\medskip
-Outros usos: compressão e bioinformática.
+\footnotesize Eigenfaces: compressão de imagens faciais.\par\smallskip
+{\color{teal}\footnotesize\bfseries OUTROS USOS}\par\smallskip
+\begin{tikzpicture}[every node/.style={font=\footnotesize,align=center}]
+\node[draw=teal,fill=soft,rounded corners,minimum width=1.8cm,minimum height=.62cm] at (0,0) {Compressão};
+\node[draw=teal,fill=soft,rounded corners,minimum width=2.15cm,minimum height=.62cm] at (2.25,0) {Bioinformática};
+\end{tikzpicture}
 \end{columns}
 \takeaway{PCA reduz dimensões preservando variância, mas variância não garante relevância para classificação.}
 \end{frame}
