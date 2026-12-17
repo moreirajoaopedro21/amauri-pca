@@ -1,6 +1,6 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,bm,booktabs,graphicx,tikz}
+\usepackage{amsmath,amssymb,bm,booktabs,graphicx,tikz,listings}
 \usepackage{lmodern}
 \usetikzlibrary{arrows.meta,positioning}
 \usetheme{Boadilla}
@@ -10,6 +10,7 @@
 \definecolor{rust}{HTML}{C96C35}
 \definecolor{soft}{HTML}{E7F3F1}
 \definecolor{muted}{HTML}{526578}
+\definecolor{codebg}{HTML}{F2F5F7}
 \setbeamercolor{structure}{fg=teal}
 \setbeamercolor{normal text}{fg=navy,bg=white}
 \setbeamercolor{frametitle}{fg=white,bg=navy}
@@ -23,6 +24,23 @@
 \setbeamerfont{frametitle}{size=\Large,series=\bfseries}
 \setbeamerfont{block title}{size=\small,series=\bfseries}
 \setbeamerfont{block body}{size=\small}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{teal}\bfseries,
+  commentstyle=\color{muted},
+  stringstyle=\color{rust},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{muted!35},
+  showstringspaces=false,
+  breaklines=true,
+  columns=fullflexible,
+  xleftmargin=2mm,
+  xrightmargin=2mm,
+  aboveskip=1mm,
+  belowskip=1mm
+}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{blocks}[default]
 \setbeamertemplate{itemize item}{\color{teal}\small$\blacktriangleright$}
@@ -442,21 +460,76 @@ Somamos as proporções até alcançar um limiar escolhido.
 \end{columns}
 \end{frame}
 
-\begin{frame}{Aplicação em Python: dataset Wisconsin}
-\begin{columns}[c,onlytextwidth]
-\column{.54\textwidth}
+\begin{frame}{Exemplo Wisconsin: de 30 atributos a 2 componentes}
+\begin{columns}[T,onlytextwidth]
+\column{.55\textwidth}
 \includegraphics[width=\linewidth]{assets/wisconsin.pdf}
-\column{.42\textwidth}
-\textbf{569 observações, 30 atributos}
+\vspace{0mm}
+{\centering\footnotesize Cada ponto é uma observação; as cores mostram rótulos que o PCA não usa.\par}
+\column{.41\textwidth}
+\textbf{O fluxo da análise}\par\smallskip
+\footnotesize
 \begin{enumerate}
-\item Padronizar as colunas.
-\item Calcular $S=\Xc^\top\Xc/(n-1)$.
-\item Encontrar e ordenar autovalores e autovetores (NumPy).
-\item Projetar: $Z=\Xc W_2$.
-\item Validar com \texttt{PCA(n\_components=2)}.
+\setlength{\itemsep}{1.5mm}
+\item \textbf{Dados:} 569 observações; 30 variáveis que descrevem os núcleos celulares.
+\item \textbf{Variáveis:} raio, textura, perímetro, área e outras 6 medidas; cada uma tem média, erro padrão e pior valor ($10\times3=30$).
+\item \textbf{Projetar:} resumir cada observação nas componentes PC1 e PC2.
+\item \textbf{Avaliar:} conferir quanta variância as duas componentes preservam.
 \end{enumerate}
-\textbf{Redução de 30 atributos para 2 componentes.}
 \end{columns}
+\vfill
+\takeaway{\textbf{Resultado:} 2 componentes preservam 63,2\% da variância. A seguir: código em Python.}
+\end{frame}
+
+\begin{frame}[fragile]{O mesmo fluxo em Python: PCA do Wisconsin}
+\begin{columns}[T,onlytextwidth]
+\column{.66\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+from sklearn.datasets import load_breast_cancer
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+dados = load_breast_cancer()
+X = dados.data
+print(dados.feature_names[:4])
+X_pad = StandardScaler().fit_transform(X)
+pca = PCA(n_components=2)
+Z = pca.fit_transform(X_pad)
+retida = pca.explained_variance_ratio_.sum()
+print(f"Variancia retida: {retida:.1%}")
+\end{lstlisting}
+
+\column{.30\textwidth}
+{\footnotesize\bfseries O QUE SÃO AS VARIÁVEIS?}\par\smallskip
+\scriptsize
+\begin{enumerate}
+\setlength{\itemsep}{.5mm}
+\item $X$: 569 casos $\times$ 30 medidas dos núcleos celulares.
+\item Primeiros nomes: \texttt{mean radius}, \texttt{mean texture}, \texttt{mean perimeter}, \texttt{mean area}.
+\item \texttt{StandardScaler} iguala as escalas; o PCA usa $X$, não o diagnóstico $y$.
+\item \texttt{fit\_transform} gera $Z$, com as coordenadas PC1 e PC2.
+\end{enumerate}
+\end{columns}
+\vfill
+\begin{beamercolorbox}[wd=\linewidth,sep=1ex,rounded=true]{block body}
+\begin{columns}[c,onlytextwidth]
+\column{.34\textwidth}
+\centering
+{\color{muted}\scriptsize DIMENSÃO}\par
+{\large\bfseries $569\times30\;\longrightarrow\;569\times2$}\par
+{\footnotesize observações $\times$ atributos}
+\column{.36\textwidth}
+\centering
+{\color{muted}\scriptsize VARIÂNCIA PRESERVADA}\par
+{\large\bfseries\color{teal}63,2\%}\par
+\begin{tikzpicture}[x=4cm,y=2.5mm]
+\fill[muted!18,rounded corners=1pt] (0,0) rectangle (1,.8);
+\fill[teal,rounded corners=1pt] (0,0) rectangle (.632,.8);
+\end{tikzpicture}
+\column{.26\textwidth}
+\centering\scriptsize
+Os 36,8\% restantes ficam fora da projeção. Variância não é acurácia.
+\end{columns}
+\end{beamercolorbox}
 \end{frame}
 
 \begin{frame}{Aplicações, vantagens e limitações}

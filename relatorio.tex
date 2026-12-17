@@ -1,150 +1,190 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[12pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[a4paper,margin=2.15cm,headheight=15pt]{geometry}
+\usepackage[a4paper,left=3cm,top=3cm,right=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{indentfirst}
 \usepackage{amsmath,amssymb}
 \usepackage{array,booktabs,tabularx}
 \usepackage{caption}
+\usepackage{float}
 \usepackage{graphicx}
 \usepackage{hyperref}
+\usepackage{listings}
 \usepackage{microtype}
-\usepackage{parskip}
 
-\hypersetup{hidelinks}
-\captionsetup{hypcap=false,font=small,labelfont=bf,justification=centering}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\renewcommand{\arraystretch}{1.18}
-
+\hypersetup{hidelinks,pageanchor=false}
+\captionsetup{font=small,labelfont=bf,labelsep=endash,justification=centering}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.2}
+\onehalfspacing
 \pagestyle{plain}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  tabsize=4
+}
 
-\newcommand{\reportsection}[1]{\section*{#1}}
-\newcommand{\keybox}[1]{\par\noindent#1\par}
-
-\hypersetup{pageanchor=false}
 \begin{document}
+\pagenumbering{arabic}
 
-% Capa
 \begin{titlepage}
 \thispagestyle{empty}
 \begin{center}
-  \vspace*{1.1cm}
-  {\large Instituto Federal do Ceará\par}
-  {\normalsize Ciência da Computação\par}
-  \vspace{2.2cm}
-  {\LARGE\bfseries Análise de Componentes Principais\par}
-  \vspace{.5cm}
-  {\large Relatório do conteúdo da apresentação\par}
-  \vspace{.25cm}
-  {\normalsize Da intuição geométrica à implementação em Python\par}
-  \vspace{1.3cm}
-  \includegraphics[width=.62\linewidth,height=6cm,keepaspectratio]{assets/pca-iris.jpg}\par
-  \vspace{.2cm}
-  {\small Projeção do conjunto Iris nas três primeiras componentes principais.\par}
+  \vspace*{1cm}
+  {\normalsize\textbf{INSTITUTO FEDERAL DO CEARÁ}\\
+  Curso de Ciência da Computação\par}
+  \vspace{1.8cm}
+  {João Pedro Moreira\\[.25cm]
+  Isaac Duarte\\[.25cm]
+  Antônio Lucas Barbosa\par}
   \vfill
-  {\normalsize João Pedro Moreira, Isaac Duarte e Antônio Lucas Barbosa\par}
-  \vspace{.35cm}
-  {Fortaleza -- CE\par}
+  {\Large\bfseries Análise de Componentes Principais\par}
+  \vspace{.4cm}
+  {\normalsize Relatório sobre fundamentos matemáticos e implementação em Python\par}
+  \vfill
+  {Maracanaú -- CE\par}
+  {2026\par}
 \end{center}
 \end{titlepage}
-\hypersetup{pageanchor=true}
+\setcounter{page}{1}
 
-\reportsection{Resumo executivo}
+\section{Introdução}
 
-A Análise de Componentes Principais (PCA, do inglês \emph{Principal Component Analysis}) transforma atributos possivelmente correlacionados em novas direções ortogonais. Ao manter apenas as direções mais informativas, é possível reduzir a dimensão dos dados, facilitar a visualização e diminuir o custo de processamento. O critério usado é a variância preservada; por isso, PCA é uma técnica de exploração e representação, e não uma garantia de melhor desempenho em classificação.
+Uma tabela pode descrever cada observação por dezenas de medidas. Quando várias medidas carregam informação semelhante, fica mais difícil visualizar os dados e aumenta o custo das análises. A Análise de Componentes Principais (PCA) substitui os atributos originais por combinações lineares chamadas componentes principais. A ideia é conservar as direções que explicam mais variação e descartar as de menor contribuição.
 
-\keybox{\textbf{Ideia central.} Encontrar eixos que expliquem a maior dispersão dos dados e projetar cada observação em um subconjunto desses eixos.}
+\section{Intuição e preparação dos dados}
 
-\reportsection{1. Motivação e intuição geométrica}
+Imagine uma nuvem de pontos alongada na diagonal. PC1 acompanha a direção de maior dispersão; PC2 é perpendicular e captura a maior variação restante. Manter as duas componentes apenas troca os eixos. Manter só PC1 reduz duas dimensões a uma, com alguma perda de informação.
 
-Cada observação pode ter muitos atributos. Quando atributos se movem juntos, parte da informação é redundante. A apresentação ilustra a mudança de base com uma nuvem de pontos: PC1 aponta na direção de maior dispersão; PC2 é perpendicular a PC1 e captura a maior dispersão restante. Manter ambas apenas muda as coordenadas; descartar uma delas reduz a dimensão.
+Para escolher quantas componentes conservar, também observamos a variância explicada acumulada: ela cresce à medida que acrescentamos eixos.
 
-\begin{center}
-\includegraphics[width=.48\linewidth]{assets/pca-pca.jpg}
-\captionof{figure}{A primeira componente acompanha o eixo de maior dispersão da nuvem de dados.}
-\end{center}
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{.34\textwidth}
+    \vspace{0pt}\centering
+    \includegraphics[width=\linewidth]{assets/pca-pca.jpg}
+    \captionof{figure}{PC1 acompanha a maior dispersão.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.58\textwidth}
+    \vspace{0pt}\centering
+    \includegraphics[width=\linewidth,height=4.2cm,keepaspectratio]{assets/variancia.pdf}
+    \captionof{figure}{A variância acumulada cresce com o número de componentes.}
+  \end{minipage}
+\end{figure}
 
-Uma forma de entender a necessidade de redução é contar o espaço a explorar: com cinco faixas por atributo, duas dimensões formam 25 combinações; dez dimensões formam 9.765.625. Com uma quantidade limitada de observações, esse crescimento pode deixar o espaço muito esparso.
+Antes do cálculo, centralizamos cada atributo subtraindo sua média. A padronização também divide pelo desvio padrão e é indicada quando as variáveis têm unidades ou escalas diferentes. A tabela resume essas operações.
 
-\textbf{Preparação e medidas.} A centralização subtrai a média de cada coluna; a padronização também divide pelo desvio padrão. Centralizar é parte do procedimento usual. Padronizar é útil quando escalas diferentes não devem dar pesos diferentes às variáveis. Variância descreve a dispersão de um atributo, covariância descreve como dois atributos variam juntos e correlação mede a associação linear em uma escala de $-1$ a $1$.
+\begin{table}[htbp]
+  \centering
+  \caption{Preparação das variáveis}
+  \begin{tabularx}{.92\textwidth}{@{}>{\bfseries}p{.22\textwidth}X@{}}
+    \toprule
+    Operação & Efeito \\
+    \midrule
+    Centralizar & $x_{ij}-\mu_j$: média zero em cada coluna. \\
+    Padronizar & $z_{ij}=(x_{ij}-\mu_j)/s_j$: remove a unidade e ajusta o desvio padrão. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{.22\linewidth}X@{}}
-\toprule
-Operação & Efeito sobre os dados\\
-\midrule
-Centralizar & $x_{ij}-\mu_j$: a média de cada atributo passa a ser zero.\\
-Padronizar & $z_{ij}=(x_{ij}-\mu_j)/s_j$: remove a unidade de medida e deixa desvio padrão unitário.\\
-\bottomrule
-\end{tabularx}
+\section{Fundamentação matemática}
 
-\newpage
-\reportsection{2. Como as componentes são calculadas}
-
-Seja $X_c$ a matriz de dados centrados, com observações nas linhas e atributos nas colunas. A matriz de covariância amostral é
+Considere $X$ com $n$ observações e $p$ atributos. Subtraindo de cada coluna sua média, obtemos $X_c$. A matriz de covariância amostral é
 \[
   S=\frac{X_c^{\mathsf T}X_c}{n-1}.
 \]
-Para uma direção unitária $w$, a variância das projeções $X_cw$ é $w^{\mathsf T}Sw$. Maximizar essa quantidade sob a condição $w^{\mathsf T}w=1$ leva à equação de autovalores
+Sua diagonal contém as variâncias dos atributos; os demais elementos contêm as covariâncias entre pares.
+
+\subsection{Da projeção ao autovetor}
+
+Escolha uma direção unitária $w$. Projetar os dados nessa direção produz $z=X_cw$. A variância das projeções pode ser reescrita usando a matriz de covariância:
+\begin{align*}
+  \operatorname{Var}(z)
+  &=\frac{z^{\mathsf T}z}{n-1}
+   =\frac{(X_cw)^{\mathsf T}(X_cw)}{n-1}\\
+  &=w^{\mathsf T}\left(\frac{X_c^{\mathsf T}X_c}{n-1}\right)w
+   =w^{\mathsf T}Sw.
+\end{align*}
+
+Assim, PC1 é a direção unitária que maximiza $w^{\mathsf T}Sw$. Impomos $w^{\mathsf T}w=1$ para comparar direções sem que o comprimento do vetor altere o resultado. Com o multiplicador de Lagrange,
 \[
-  Sv_i=\lambda_i v_i.
+  \mathcal{L}(w,\lambda)=w^{\mathsf T}Sw-\lambda(w^{\mathsf T}w-1).
 \]
-O autovetor $v_i$ define uma componente; seu autovalor $\lambda_i$ mede a variância nessa direção. Ordenamos os autovalores do maior para o menor e escolhemos quantas componentes manter pela proporção de variância explicada:
+Igualando o gradiente a zero e usando que $S$ é simétrica,
 \[
-  r_i=\frac{\lambda_i}{\sum_j\lambda_j},\qquad R_k=\sum_{i=1}^{k}r_i.
+  \nabla_w\mathcal{L}=2Sw-2\lambda w=0
+  \quad\Longrightarrow\quad Sw=\lambda w.
 \]
 
-\begin{center}
-\begin{minipage}[t]{.48\linewidth}
-  \vspace{0pt}
-  \includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{assets/variancia.pdf}
-  \captionof{figure}{Variância explicada acumulada no exemplo apresentado.}
-\end{minipage}\hfill
-\begin{minipage}[t]{.47\linewidth}
-  \vspace{0pt}
-  \textbf{Escolha de $k$.} A curva de variância ajuda a equilibrar compressão e informação preservada. No exemplo real do material, duas componentes explicam 63,2\% da variância; dez explicam 95,2\%. O limiar adequado depende do uso dos dados.
+Logo, as componentes são os autovetores de $S$. O autovalor associado mede a variância naquela direção. O maior autovalor define PC1; o segundo maior define PC2, ortogonal à primeira.
 
-  \vspace{.5em}
-  \keybox{\textbf{Projeção.} Reunindo os $k$ autovetores escolhidos nas colunas de $W_k$, os dados reduzidos são $Z=X_cW_k$.}
-\end{minipage}
-\end{center}
+\subsection{Variância explicada e escolha de componentes}
 
-\textbf{Exemplo numérico.} Para a matriz de covariância
+Ordenando os autovalores do maior para o menor, a proporção explicada pela componente $i$ e a proporção acumulada nas primeiras $k$ são
+\[
+  r_i=\frac{\lambda_i}{\sum_{j=1}^{p}\lambda_j},
+  \qquad R_k=\sum_{i=1}^{k}r_i.
+\]
+Escolher $k$ é equilibrar compressão e informação preservada. Reunindo os primeiros $k$ autovetores em $W_k$, a projeção é $Z=X_cW_k$. No exemplo da apresentação, duas componentes retêm 63,2\% da variância e dez retêm 95,2\%.
+
+\section{Exemplo numérico}
+
+Para
 \[
   S=\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix},
 \]
-os autovalores são $1{,}5$ e $0{,}5$. A primeira componente aponta na direção $v_1=\frac{1}{\sqrt{2}}(1,1)^{\mathsf T}$ e, sozinha, retém $1{,}5/(1{,}5+0{,}5)=75\%$ da variância. O exemplo mostra concretamente o que significa reduzir dois atributos a uma coordenada.
+os autovalores são $1{,}5$ e $0{,}5$, com autovetores $w_1=(1,1)^{\mathsf T}/\sqrt{2}$ e $w_2=(1,-1)^{\mathsf T}/\sqrt{2}$. Como a covariância é positiva, os atributos tendem a crescer juntos; por isso, PC1 combina os dois na mesma direção. Sua variância explicada é
+\[
+  \frac{1{,}5}{1{,}5+0{,}5}=75\%.
+\]
+Projetar apenas em PC1 reduz os dois atributos a uma coordenada e conserva três quartos da variância total.
 
-\newpage
-\reportsection{3. Aplicação: dados de câncer de mama Wisconsin}
+\section{Implementação em Python}
 
-A demonstração usa o conjunto Wisconsin, com 569 observações e 30 atributos. O fluxo apresentado padroniza as colunas, calcula a matriz de covariância, encontra os autovalores e autovetores com NumPy, ordena as componentes e projeta os dados nas duas primeiras. O resultado é conferido com \texttt{PCA(n\_components=2)} do scikit-learn.
+O bloco abaixo é o código mostrado no slide para carregar o conjunto Wisconsin, padronizar os atributos e obter duas componentes principais.
 
-\begin{center}
-\includegraphics[width=.82\linewidth,height=5.1cm,keepaspectratio]{assets/wisconsin.pdf}
-\captionof{figure}{Visualização dos dados Wisconsin após a projeção em duas componentes.}
-\end{center}
+\begin{lstlisting}[language=Python]
+from sklearn.datasets import load_breast_cancer
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+X, _ = load_breast_cancer(return_X_y=True)
+X_pad = StandardScaler().fit_transform(X)
+pca = PCA(n_components=2)
+Z = pca.fit_transform(X_pad)
+retida = pca.explained_variance_ratio_.sum()
+print("X:", X.shape, "-> Z:", Z.shape)
+print(f"Variancia retida: {retida:.1%}")
+\end{lstlisting}
 
-Essa redução troca 30 medidas por duas coordenadas, facilitando a inspeção visual. A escolha preserva uma parcela relevante, mas não toda a variância: no exemplo, duas componentes retêm 63,2\%; aumentar para dez eleva a retenção a 95,2\%.
+O padronizador centraliza cada medida e a divide pelo desvio padrão. O parâmetro do PCA solicita dois eixos principais; o ajuste calcula esses eixos e devolve as coordenadas reduzidas em $Z$. As duas impressões mostram a mudança de dimensão, de $569\times30$ para $569\times2$, e a variância total preservada.
 
-\reportsection{4. Aplicações, vantagens e limites}
+\section{Aplicação e limitações}
 
-\begin{minipage}[t]{.37\linewidth}
-  \vspace{0pt}
-  \includegraphics[width=\linewidth]{assets/pca-eigenfaces.jpg}
-  \captionof{figure}{Eigenfaces: componentes usadas para representar padrões de imagens faciais.}
-\end{minipage}\hfill
-\begin{minipage}[t]{.59\linewidth}
-  \vspace{0pt}
-  Componentes principais aparecem em visualização, compressão, reconhecimento facial por \emph{eigenfaces} e bioinformática. A redução também pode diminuir o custo de processamento e produz componentes sem correlação linear.
+O conjunto Wisconsin tem 569 observações e 30 atributos associados a tumores mamários. A projeção nas duas primeiras componentes torna os dados mais fáceis de visualizar, mas não substitui a avaliação de um classificador.
 
-  O método, porém, é sensível à escala e a valores atípicos; resume relações lineares; e pode gerar componentes difíceis de interpretar. A variância alta tampouco significa, por si só, que um atributo seja útil para prever uma classe.
-\end{minipage}
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{.64\textwidth}
+    \vspace{0pt}\centering
+    \includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{assets/wisconsin.pdf}
+    \captionof{figure}{Wisconsin projetado nas duas primeiras componentes.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.26\textwidth}
+    \vspace{0pt}\centering
+    \includegraphics[width=\linewidth]{assets/pca-eigenfaces.jpg}
+    \captionof{figure}{Componentes faciais (eigenfaces).}
+  \end{minipage}
+\end{figure}
 
-\keybox{\textbf{Síntese.} PCA é útil para resumir e visualizar dados quando uma aproximação linear que preserve variância atende ao objetivo. A decisão sobre quantas componentes manter deve considerar também a tarefa final e a interpretabilidade.}
-
-\vspace{.5em}
-{\small\textbf{Referências citadas na apresentação:} Jolliffe e Cadima (2016), \emph{Principal component analysis: a review and recent developments}; documentação do scikit-learn para PCA e para o conjunto Wisconsin.}
+PCA também é usada em compressão, visualização e bioinformática. É sensível à escala e a valores atípicos, resume relações lineares e pode gerar componentes difíceis de interpretar. Preservar muita variância não garante preservar a informação mais útil para classificar um dado.
 
 \end{document}
