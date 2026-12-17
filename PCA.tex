@@ -1,6 +1,7 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,bm,booktabs,graphicx,tikz}
+\usepackage{lmodern}
 \usetikzlibrary{arrows.meta,positioning}
 \usetheme{Boadilla}
 \usefonttheme{professionalfonts}
@@ -15,6 +16,7 @@
 \setbeamercolor{block title}{fg=white,bg=teal}
 \setbeamercolor{block body}{fg=navy,bg=soft}
 \setbeamercolor{alerted text}{fg=rust}
+\setbeamercolor{footline}{fg=muted,bg=soft}
 \setbeamercolor{palette primary}{fg=white,bg=navy}
 \setbeamercolor{palette secondary}{fg=white,bg=teal}
 \setbeamercolor{palette tertiary}{fg=white,bg=navy}
@@ -22,10 +24,17 @@
 \setbeamertemplate{blocks}[default]
 \setbeamertemplate{itemize item}{\color{teal}\small$\blacktriangleright$}
 \setbeamersize{text margin left=7mm,text margin right=7mm}
-\setbeamertemplate{footline}{\leavevmode\hbox{%
-\begin{beamercolorbox}[wd=.76\paperwidth,ht=2.7ex,dp=1.1ex,leftskip=7mm]{palette primary}\small PCA\quad\textbar\quad IFCE\quad\textbar\quad\insertsectionhead\end{beamercolorbox}%
-\begin{beamercolorbox}[wd=.24\paperwidth,ht=2.7ex,dp=1.1ex,rightskip=7mm plus1fil]{palette secondary}\hfill\small\insertframenumber/\inserttotalframenumber\end{beamercolorbox}}}
-\newcommand{\fonte}[1]{\par\vfill{\tiny\color{muted} #1}}
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{%
+    \hfill
+    \begin{beamercolorbox}[wd=18mm,ht=3.2ex,dp=1.2ex,right, rightskip=7mm]{footline}%
+      {\color{teal}\bfseries\scriptsize\insertframenumber}%
+      {\color{muted}\scriptsize\hspace{.25em}/\hspace{.25em}\inserttotalframenumber}%
+    \end{beamercolorbox}%
+  }%
+  \vskip 1.1ex%
+}
 \newcommand{\Xc}{X_{c}}
 \newcommand{\vct}[1]{\bm{#1}}
 \newcommand{\R}{\mathbb{R}}
@@ -39,20 +48,25 @@
 
 \section{Intuição e fundamentos}
 \begin{frame}[plain]
+\vfill
 \begin{columns}[c,onlytextwidth]
-\column{.54\textwidth}
-{\color{teal}\large ANÁLISE DE DADOS}\par\medskip
-{\usebeamerfont{title}\color{navy}\Huge\bfseries Análise de Componentes Principais}\par\medskip
-{\color{teal}\Large\textbf{PCA}}\par\medskip
-{\large Da intuição geométrica à implementação em Python}\par\bigskip
-{\small Isaac, Tonhão e João Pedro\\
-IFCE -- Ciência da Computação}
-\column{.43\textwidth}
+\column{.55\textwidth}
+{\color{teal}\small\bfseries MÉTODOS DE REDUÇÃO DE DIMENSIONALIDADE}\par
+\vspace{3mm}
+{\color{teal}\rule{12mm}{1.2pt}}\par\vspace{3mm}
+{\color{navy}\fontsize{30}{34}\selectfont\bfseries Análise de\\Componentes Principais}\par
+\vspace{4mm}
+{\color{muted}\large Da intuição geométrica à\\implementação em Python}\par
+\vspace{9mm}
+{\color{navy}\small\bfseries Isaac · Tonhão · João Pedro}\par
+{\color{muted}\small IFCE  /  Ciência da Computação}
+\column{.41\textwidth}
 \centering
-\includegraphics[width=\linewidth]{assets/pca-iris.jpg}\par
-\smallskip{\small Iris: 4 atributos projetados em 3 componentes.}\par
-{\tiny\color{muted} Fonte: scikit-learn, PCA on Iris Dataset.}
+\fcolorbox{soft}{soft}{\includegraphics[width=.96\linewidth]{assets/pca-iris.jpg}}\par
+\vspace{2mm}
+{\color{muted}\scriptsize IRIS  ·  4 ATRIBUTOS  $\longrightarrow$  3 COMPONENTES}\par
 \end{columns}
+\vfill
 \end{frame}
 
 \begin{frame}{Por que reduzir a dimensionalidade?}
@@ -84,7 +98,6 @@ Com cinco intervalos por atributo:
 \small Cada nova dimensão aumenta o espaço a explorar; amostras podem se tornar esparsas.
 \end{columns}
 \takeaway{\textbf{Objetivo do PCA:} construir menos variáveis, preservando a maior variância possível.}
-\fonte{Jolliffe e Cadima (2016), DOI: 10.1098/rsta.2015.0202. Exemplo ilustrativo.}
 \end{frame}
 
 \begin{frame}{Intuição geométrica: mudar os eixos}
@@ -113,7 +126,6 @@ Com cinco intervalos por atributo:
 \item PC1 é a direção de maior dispersão dos pontos; PC2 é perpendicular.
 \item Se mantivermos as duas componentes, apenas mudamos a base. Descartar PC2 reduz a dimensão.
 \end{itemize}
-\fonte{Diagrama de PCA calculado sobre oito pontos ilustrativos, após centralização.}
 \end{frame}
 
 \begin{frame}{Variância, covariância e correlação}
@@ -137,7 +149,6 @@ r_{xy}=\frac{s_{xy}}{s_xs_y}\in[-1,1]
 \par\medskip
 \small $r=0$ não exclui relações não lineares.
 \end{columns}
-\fonte{Figura: Denis Boigelot e Imagecreator, Correlation examples2, Wikimedia Commons, CC0.}
 \end{frame}
 
 \begin{frame}{Preparação: centralizar e padronizar}
@@ -163,7 +174,6 @@ Exemplo: idade (anos) e renda (reais).
 Sem padronizar, a escala da renda pode dominar o resultado.
 \end{columns}
 \takeaway{Centralize antes do PCA. Padronize quando as escalas diferirem e isso fizer sentido para o problema.}
-\fonte{Jolliffe e Cadima (2016).}
 \end{frame}
 
 \section{Fundamentos matemáticos}
@@ -186,7 +196,6 @@ S=\frac{\Xc^{\top}\Xc}{n-1}
 \item Fora da diagonal: covariância entre os atributos ($0{,}5$).
 \end{itemize}
 \takeaway{A matriz $S$ é simétrica e contém a estrutura de variabilidade linear dos dados.}
-\fonte{Exemplo numérico próprio; Jolliffe e Cadima (2016).}
 \end{frame}
 
 \begin{frame}{Autovalores e autovetores}
@@ -206,7 +215,6 @@ Variância ao longo desse eixo para $\|\vct{v}\|=1$.
 \]
 O maior autovalor corresponde à primeira componente principal (PC1).
 \end{columns}
-\fonte{Figura: Nicoguaro, GaussianScatterPCA, Wikimedia Commons, CC BY 4.0.}
 \end{frame}
 
 \begin{frame}{Como encontrar a direção de PC1?}
@@ -237,7 +245,6 @@ O maior autovalor corresponde à primeira componente principal (PC1).
 \]
 \end{columns}
 \takeaway{No PCA, a direção é calculada matematicamente; não precisamos testar todos os ângulos.}
-\fonte{Diagrama do exemplo numérico do slide 6.}
 \end{frame}
 
 \begin{frame}{Derivação I: da projeção à variância}
@@ -250,7 +257,6 @@ Como as colunas de $\Xc$ já estão centralizadas, a projeção também tem méd
 \end{align*}
 \takeaway{Problema de otimização:
 $\displaystyle \max_{\vct{w}}\;\vct{w}^{\top}S\vct{w}\quad\text{sujeito a}\quad\vct{w}^{\top}\vct{w}=1.$}
-\fonte{Jolliffe e Cadima (2016). A restrição impede aumentar artificialmente a variância pela escala de $w$.}
 \end{frame}
 
 \begin{frame}{Derivação II: por que surgem os autovalores?}
@@ -268,7 +274,6 @@ Como $\vct{w}^{\top}\vct{w}=1$,
 =\lambda\vct{w}^{\top}\vct{w}=\lambda.
 \]
 \takeaway{O maior $\lambda$ maximiza a variância. Como $S$ é simétrica, podemos escolher os autovetores ortonormais.}
-\fonte{Jolliffe e Cadima (2016), DOI: 10.1098/rsta.2015.0202.}
 \end{frame}
 
 \section{Transformação e aplicações}
@@ -292,7 +297,6 @@ W_k=\begin{bmatrix}\vct{v}_1&\vct{v}_2&\cdots&\vct{v}_k\end{bmatrix}
 \widehat{X}=ZW_k^\top+\mathbf{1}\vct{\mu}^\top
 \]
 \small Se $k<p$, a reconstrução é aproximada, salvo se as direções descartadas tiverem variância zero. Se houve padronização, invertemos também a escala.
-\fonte{Jolliffe e Cadima (2016).}
 \end{frame}
 
 \begin{frame}{Exemplo manual: de duas dimensões para uma}
@@ -327,7 +331,6 @@ Z=\Xc\vct{v}_1=
 \]
 \small Três observações, agora com apenas uma componente.
 \end{columns}
-\fonte{Cálculos do exemplo do slide 6.}
 \end{frame}
 
 \begin{frame}{Como escolher o número de componentes?}
@@ -348,7 +351,6 @@ Somamos as proporções até alcançar um limiar escolhido.
 10 PCs: $95{,}2\%$
 \end{block}
 \end{columns}
-\fonte{Cálculo com Wisconsin Breast Cancer, 569 observações e 30 atributos padronizados; scikit-learn.}
 \end{frame}
 
 \begin{frame}{Aplicação em Python: dataset Wisconsin}
@@ -366,7 +368,6 @@ Somamos as proporções até alcançar um limiar escolhido.
 \end{enumerate}
 \textbf{30 atributos $\longrightarrow$ 2 PCs.}
 \end{columns}
-\fonte{Dataset: scikit-learn, load\_breast\_cancer. Gráfico calculado com todas as observações; análise educacional, não diagnóstico.}
 \end{frame}
 
 \begin{frame}{Aplicações, vantagens e limitações}
@@ -393,6 +394,5 @@ Somamos as proporções até alcançar um limiar escolhido.
 Outros usos: compressão e bioinformática.
 \end{columns}
 \takeaway{PCA reduz dimensões preservando variância, mas variância não garante relevância para classificação.}
-\fonte{Jolliffe e Cadima (2016); scikit-learn, Faces recognition example using eigenfaces (BSD-3-Clause).}
 \end{frame}
 \end{document}
