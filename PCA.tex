@@ -125,92 +125,124 @@ Com cinco intervalos por atributo:
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Variância, covariância e correlação}
-\begin{columns}[c,onlytextwidth]
-\column{.53\textwidth}
-\textbf{Variância:} dispersão de uma variável.
-\[
-s_x^2=\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}
-\]
-\textbf{Covariância:} variação conjunta.
-\[
-s_{xy}=\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{n-1}
-\]
-\textbf{Correlação:} associação linear normalizada.
-\[
-r_{xy}=\frac{s_{xy}}{s_xs_y}\in[-1,1]
-\]
-\column{.44\textwidth}
-\centering
-\includegraphics[width=\linewidth]{assets/pca-corr.jpg}
-\par\medskip
-\small $r=0$ não exclui relações não lineares.
+\begin{frame}{Três medidas, três perguntas}
+\begin{columns}[T,onlytextwidth]
+\column{.32\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
+{\color{teal}\bfseries 1. VARIÂNCIA}\par\smallskip
+\textbf{Uma variável:} quanto ela se espalha?\par\smallskip
+\centering $s_x^2=\dfrac{\sum_i(x_i-\bar{x})^2}{n-1}$\par\smallskip
+\raggedright\scriptsize Unidade ao quadrado.
+\end{beamercolorbox}
+\column{.32\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
+{\color{teal}\bfseries 2. COVARIÂNCIA}\par\smallskip
+\textbf{Duas variáveis:} elas variam juntas?\par\smallskip
+\centering $s_{xy}=\dfrac{\sum_i(x_i-\bar{x})(y_i-\bar{y})}{n-1}$\par\smallskip
+\raggedright\scriptsize O sinal indica a direção; depende das escalas.
+\end{beamercolorbox}
+\column{.32\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
+{\color{teal}\bfseries 3. CORRELAÇÃO}\par\smallskip
+\textbf{Associação linear:} quão forte e em que direção?\par\smallskip
+\centering $r_{xy}=\dfrac{s_{xy}}{s_xs_y}\in[-1,1]$\par\smallskip
+\raggedright\scriptsize Sem unidade; permite comparar escalas.
+\end{beamercolorbox}
 \end{columns}
+\vfill
+\centering\small $r=0$ significa ausência de associação linear, mas não descarta relações não lineares.
 \end{frame}
 
 \begin{frame}{Preparação: centralizar e padronizar}
+\centering
+\small Uma mesma coluna, duas operações com efeitos diferentes:
+\vspace{2mm}
 \begin{columns}[T,onlytextwidth]
 \column{.47\textwidth}
-\textbf{Centralização}\par
-Subtraímos a média de cada coluna:
-\[
-\Xc = X-\mathbf{1}\vct{\mu}^{\top}.
-\]
-\begin{center}
-Exemplo: $(1,2,3)$ passa a $(-1,0,1)$.
-\end{center}
-A média passa a ser zero.
+\begin{beamercolorbox}[wd=\linewidth,sep=1.5ex,rounded=true]{block body}
+{\color{teal}\bfseries CENTRALIZAR}\hfill{\scriptsize tira o deslocamento}\par\medskip
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}]
+\node (a) at (0,0) {$[10,\;20,\;30]$};
+\node[draw=teal,fill=white,rounded corners,inner sep=4pt] (b) at (3.1,0) {$[-10,\;0,\;10]$};
+\draw[->,thick,teal] (a.east)--node[above,align=center,font=\scriptsize]{subtrai\\ $\mu=20$}(b.west);
+\end{tikzpicture}
+\par\smallskip
+Média $0$; a unidade e o espalhamento continuam os mesmos.
+\end{beamercolorbox}
 \column{.47\textwidth}
-\textbf{Padronização}\par
-Dividimos também pelo desvio padrão:
+\begin{beamercolorbox}[wd=\linewidth,sep=1.5ex,rounded=true]{block body}
+{\color{teal}\bfseries PADRONIZAR}\hfill{\scriptsize tira a unidade de medida}\par\medskip
+\centering
 \[
-\boxed{z_{ij}=\frac{x_{ij}-\mu_j}{s_j}}
+z_{ij}=\frac{x_{ij}-\mu_j}{s_j}
 \]
-Exemplo: idade (anos) e renda (reais).
-\par\medskip
-Sem padronizar, a escala da renda pode dominar o resultado.
+Para a mesma coluna, $\mu=20$ e $s=10$:
+\[
+[10,\;20,\;30]\;\longrightarrow\;[-1,\;0,\;1]
+\]
+Média $0$ e desvio padrão $1$.
+\end{beamercolorbox}
 \end{columns}
-\takeaway{Centralize antes do PCA. Padronize quando as escalas diferirem e isso fizer sentido para o problema.}
+\vfill
+\takeaway{Centralize sempre. Padronize quando diferenças de escala não devem dar mais peso a uma variável.}
 \end{frame}
 
 \section{Fundamentos matemáticos}
 \begin{frame}{A matriz de covariância}
-\textbf{Exemplo com três observações e dois atributos:}
+\centering
+\small Exemplo com 3 observações e 2 atributos. Cada coluna é centrada pela própria média.
+\vspace{2mm}
 \[
 \underbrace{\begin{bmatrix}1&1\\2&3\\3&2\end{bmatrix}}_{X}
-\quad\text{com média }\vct{\mu}=(2,2)^\top:\quad
+\xrightarrow{\;\text{subtrair }\mu=(2,2)\text{ de cada linha}\;}
 \underbrace{\begin{bmatrix}-1&-1\\0&1\\1&0\end{bmatrix}}_{\Xc}
 \]
-\[
-S=\frac{\Xc^{\top}\Xc}{n-1}
-=\frac{1}{2}
-\begin{bmatrix}-1&0&1\\-1&1&0\end{bmatrix}
-\begin{bmatrix}-1&-1\\0&1\\1&0\end{bmatrix}
-=\boxed{\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}}.
-\]
-\begin{itemize}
-\item Na diagonal: variância de cada atributo ($1$ e $1$).
-\item Fora da diagonal: covariância entre os atributos ($0{,}5$).
-\end{itemize}
-\takeaway{A matriz $S$ é simétrica e contém a estrutura de variabilidade linear dos dados.}
-\end{frame}
-
-\begin{frame}{Autovalores e autovetores}
+\vspace{-1mm}
 \begin{columns}[c,onlytextwidth]
 \column{.45\textwidth}
 \centering
-\includegraphics[width=.84\linewidth]{assets/pca-pca.jpg}
-\column{.51\textwidth}
-\textbf{Autovetor } $\vct{v}$\par
-Direção de um novo eixo.
-\medskip
+\textbf{Somamos os produtos entre colunas}\par\smallskip
+\[
+\Xc^\top\Xc=\begin{bmatrix}2&1\\1&2\end{bmatrix}
+\]
+\scriptsize Diagonal: soma dos quadrados. Fora dela: soma dos produtos cruzados.
+\column{.08\textwidth}
+\centering\Large$\div 2$\par\scriptsize $n-1$
+\column{.43\textwidth}
+\centering
+\textbf{Essa é a covariância amostral}\par\smallskip
+\[
+S=\frac{\Xc^\top\Xc}{n-1}
+=\boxed{\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}}
+\]
+\scriptsize Variâncias na diagonal; covariância fora dela.
+\end{columns}
+\vfill
+\takeaway{A matriz $S$ resume quanto cada atributo varia e quanto cada par varia em conjunto.}
+\end{frame}
 
-\textbf{Autovalor } $\lambda$\par
-Variância ao longo desse eixo para $\|\vct{v}\|=1$.
+\begin{frame}{O que os autovalores e autovetores representam?}
+\begin{columns}[c,onlytextwidth]
+\column{.43\textwidth}
+\centering
+\includegraphics[width=.95\linewidth]{assets/pca-pca.jpg}
+\column{.53\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
+\textbf{Autovetor $\vct{v}$}\par
+Aponta a direção de um novo eixo.
+\end{beamercolorbox}
+\vspace{2mm}
+\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
+\textbf{Autovalor $\lambda$}\par
+Indica quanta variância existe nessa direção, se $\|\vct{v}\|=1$.
+\end{beamercolorbox}
+\vspace{2mm}
+\centering A equação que liga os dois:
 \[
 \boxed{S\vct{v}=\lambda\vct{v}}
 \]
-O maior autovalor corresponde à primeira componente principal (PC1).
+\raggedright\small O maior $\lambda$ aponta para a direção PC1, que retém mais variação.
 \end{columns}
 \end{frame}
 
@@ -218,59 +250,86 @@ O maior autovalor corresponde à primeira componente principal (PC1).
 \begin{columns}[c,onlytextwidth]
 \column{.46\textwidth}
 \centering
-\begin{tikzpicture}[scale=1.35,>=Latex]
-\draw[->,muted] (-1.65,0)--(1.65,0) node[right] {$x_1$};
-\draw[->,muted] (0,-1.5)--(0,1.5) node[above] {$x_2$};
-\draw[->,very thick,teal](-1.35,-1.35)--(1.35,1.35) node[above right] {PC1};
-\draw[->,thick,rust](0,0)--(-1.15,1.15) node[above left] {PC2};
-\draw[muted,dashed] (0,1)--(.5,.5);
-\draw[muted,dashed] (1,0)--(.5,.5);
-\foreach \x/\y in {-1/-1,0/1,1/0}{\fill[navy] (\x,\y) circle(2.4pt);}
-\fill[teal] (.5,.5) circle(2.4pt);
-\draw[teal] (.45,0) arc[start angle=0,end angle=45,radius=.45];
-\node[teal,font=\small] at (.68,.18) {$45^\circ$};
+\begin{tikzpicture}[scale=1.15,>=Latex]
+\draw[->,muted] (-2.25,0)--(2.25,0) node[right] {$x_1$};
+\draw[->,muted] (0,-1.9)--(0,1.9) node[above] {$x_2$};
+\draw[->,very thick,teal](-1.8,-1.35)--(1.8,1.35) node[above right] {PC1};
+\draw[->,thick,rust](0,0)--(-1.05,1.4) node[above left] {PC2};
+\foreach \x/\y in {-1.6/-1.2,-1.1/-.9,-.6/-.45,.3/.25,.8/.6,1.4/1.05}{\fill[navy] (\x,\y) circle(2.2pt);}
+\draw[navy,dashed] (.8,.6)--(.7,.525);
+\fill[rust] (.7,.525) circle(2.1pt);
+\node[font=\scriptsize,muted] at (1.3,.25) {projeção};
 \end{tikzpicture}
 \column{.48\textwidth}
+\textbf{A ideia é comparar direções:}
 \begin{enumerate}
-\item Escolhemos uma direção unitária $\vct{w}$.
-\item Projetamos os pontos nela.
-\item Medimos a variância das projeções.
-\item Buscamos a direção que maximiza essa variância.
+\item escolha uma direção unitária $\vct{w}$;
+\item projete cada ponto nela: $\vct{z}=\Xc\vct{w}$;
+\item meça o espalhamento das projeções.
 \end{enumerate}
+\begin{beamercolorbox}[wd=\linewidth,sep=1.2ex,rounded=true]{block body}
+\centering
+\textbf{PC1 é a direção que dá a maior variância projetada.}
+\end{beamercolorbox}
 \[
-\vct{z}=\Xc\vct{w}
+\max_{\|\vct{w}\|=1}\;\operatorname{Var}(\Xc\vct{w})
 \]
 \end{columns}
-\takeaway{No PCA, a direção é calculada matematicamente; não precisamos testar todos os ângulos.}
+\takeaway{O próximo passo transforma essa ideia geométrica em uma conta com a matriz de covariância.}
 \end{frame}
 
-\begin{frame}{Derivação I: da projeção à variância}
-Como as colunas de $\Xc$ já estão centralizadas, a projeção também tem média zero.
-\begin{align*}
-\vct{z}&=\Xc\vct{w} &&\text{projeção}\\[2pt]
-\operatorname{Var}(\vct{z})&=\frac{\vct{z}^{\top}\vct{z}}{n-1} &&\text{variância amostral}\\[2pt]
-&=\frac{\vct{w}^{\top}\Xc^{\top}\Xc\vct{w}}{n-1} &&\text{substituindo }\vct{z}\\[2pt]
-&=\boxed{\vct{w}^{\top}S\vct{w}} &&\text{pela definição de } S
-\end{align*}
-\takeaway{Problema de otimização:
-$\displaystyle \max_{\vct{w}}\;\vct{w}^{\top}S\vct{w}\quad\text{sujeito a}\quad\vct{w}^{\top}\vct{w}=1.$}
-\end{frame}
-
-\begin{frame}{Derivação II: por que surgem os autovalores?}
-Usamos multiplicadores de Lagrange para impor a restrição $\|\vct{w}\|=1$.
-\begin{align*}
-\mathcal{L}(\vct{w},\lambda)
-&=\vct{w}^{\top}S\vct{w}-\lambda(\vct{w}^{\top}\vct{w}-1)\\[3pt]
-\nabla_{\vct{w}}\mathcal{L}
-&=2S\vct{w}-2\lambda\vct{w}=0\\[3pt]
-&\text{Logo,}\quad \boxed{S\vct{w}=\lambda\vct{w}}.
-\end{align*}
-Como $\vct{w}^{\top}\vct{w}=1$,
+\begin{frame}{Da projeção à variância: quatro passos}
+\small As colunas de $\Xc$ têm média zero, então as projeções também.
+\vspace{2mm}
+\begin{enumerate}
+\setlength{\itemsep}{2mm}
+\item \textbf{Projetar os dados:}\quad $\vct{z}=\Xc\vct{w}$
+\item \textbf{Calcular a variância:}\quad $\displaystyle\operatorname{Var}(\vct{z})=\frac{\vct{z}^{\top}\vct{z}}{n-1}$
+\item \textbf{Substituir a projeção:}\quad $\displaystyle\frac{\vct{w}^{\top}\Xc^{\top}\Xc\vct{w}}{n-1}$
+\item \textbf{Reconhecer a covariância:}\quad $\displaystyle\boxed{\operatorname{Var}(\vct{z})=\vct{w}^{\top}S\vct{w}}$
+\end{enumerate}
+\vfill
+\begin{beamercolorbox}[wd=\linewidth,sep=1.4ex,rounded=true]{block body}
+\centering
+Agora basta maximizar $\vct{w}^{\top}S\vct{w}$, mantendo $\vct{w}$ unitário:
 \[
-\operatorname{Var}(\vct{z})=\vct{w}^{\top}S\vct{w}
-=\lambda\vct{w}^{\top}\vct{w}=\lambda.
+\max_{\vct{w}}\;\vct{w}^{\top}S\vct{w}
+\qquad\text{sujeito a}\qquad
+\vct{w}^{\top}\vct{w}=1.
 \]
-\takeaway{O maior $\lambda$ maximiza a variância. Como $S$ é simétrica, podemos escolher os autovetores ortonormais.}
+\end{beamercolorbox}
+\end{frame}
+
+\begin{frame}{Por que a solução é um autovetor?}
+\small O multiplicador de Lagrange incorpora a condição de que $\vct{w}$ tenha comprimento 1.
+\vspace{3mm}
+\begin{columns}[c,onlytextwidth]
+\column{.63\textwidth}
+\begin{enumerate}
+\setlength{\itemsep}{4mm}
+\item \textbf{Impor a condição:}
+\[
+\mathcal{L}=\vct{w}^{\top}S\vct{w}-\lambda(\vct{w}^{\top}\vct{w}-1)
+\]
+\item \textbf{No máximo, a derivada é zero:}
+\[
+2S\vct{w}-2\lambda\vct{w}=0
+\]
+\item \textbf{Reorganizar:}
+\[
+\boxed{S\vct{w}=\lambda\vct{w}}
+\]
+\end{enumerate}
+\column{.32\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=1.6ex,rounded=true]{block body}
+\centering
+\textbf{Então,}\par\medskip
+autovetor $\vct{w}$ = direção\par\medskip
+autovalor $\lambda$ = variância nessa direção
+\end{beamercolorbox}
+\end{columns}
+\vfill
+\takeaway{Escolhemos o autovetor associado ao maior autovalor. Os autovetores de $S$ são ortogonais entre si.}
 \end{frame}
 
 \section{Transformação e aplicações}
@@ -296,38 +355,49 @@ W_k=\begin{bmatrix}\vct{v}_1&\vct{v}_2&\cdots&\vct{v}_k\end{bmatrix}
 \small Se $k<p$, a reconstrução é aproximada, salvo se as direções descartadas tiverem variância zero. Se houve padronização, invertemos também a escala.
 \end{frame}
 
-\begin{frame}{Exemplo manual: de duas dimensões para uma}
+\begin{frame}{Exemplo completo: de 2 atributos para PC1}
+\small Usamos os mesmos três pontos do exemplo da matriz de covariância.
+\vspace{1mm}
 \begin{columns}[T,onlytextwidth]
-\column{.48\textwidth}
-\textbf{1. Autovalores}\par
-\[
-S=\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}
-\]
-\[
-\det(S-\lambda I)=(1-\lambda)^2-0{,}25=0
-\]
-\[
-\lambda_1=1{,}5,\qquad \lambda_2=0{,}5
-\]
-\textbf{2. Autovetor de PC1}\par
-{\small $(S-1{,}5I)\vct{v}=0\Rightarrow v_x=v_y$.}\par
-\[
-\vct{v}_1=\frac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}
-\]
-\column{.48\textwidth}
-\textbf{3. Projeção dos dados}\par
-{\small\[
-Z=\Xc\vct{v}_1=
-\begin{bmatrix}-1&-1\\0&1\\1&0\end{bmatrix}
-\frac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}
-=\begin{bmatrix}-\sqrt{2}\\1/\sqrt{2}\\1/\sqrt{2}\end{bmatrix}.
-\]}
-\textbf{4. Variância preservada}\par
-\[
-\frac{1{,}5}{1{,}5+0{,}5}=\boxed{75\%}
-\]
-\small Três observações, agora com apenas uma componente.
+\column{.30\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
+{\color{teal}\bfseries 1 \quad MAIOR VARIÂNCIA}\par\smallskip
+\centering
+$S=\begin{bmatrix}1&0{,}5\\0{,}5&1\end{bmatrix}$\par\smallskip
+{\scriptsize $(1-\lambda)^2-0{,}25=0$}\par
+$\lambda_1=1{,}5$\qquad $\lambda_2=0{,}5$
+\end{beamercolorbox}
+\column{.30\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
+{\color{teal}\bfseries 2 \quad DIREÇÃO PC1}\par\smallskip
+\centering
+{\scriptsize $(S-\lambda_1 I)\vct{v}=0\;\Rightarrow\;v_x=v_y$}\par\smallskip
+$\vct{v}_1=\dfrac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}$\par\smallskip
+As duas variáveis pesam igualmente.
+\end{beamercolorbox}
+\column{.36\textwidth}
+\begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
+{\color{teal}\bfseries 3 \quad VARIÂNCIA RETIDA}\par\smallskip
+\centering
+\Large\bfseries $\dfrac{1{,}5}{1{,}5+0{,}5}=75\%$\par\smallskip
+\begin{tikzpicture}[x=3.2cm,y=4mm]
+\fill[teal] (0,0) rectangle (.75,1);
+\fill[rust] (.75,0) rectangle (1,1);
+\node[white,font=\scriptsize\bfseries] at (.375,.5) {PC1 75\%};
+\node[white,font=\scriptsize\bfseries] at (.875,.5) {PC2};
+\end{tikzpicture}
+\end{beamercolorbox}
 \end{columns}
+\vspace{1mm}
+\begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
+\textbf{Projetar cada ponto na direção PC1}:
+\[
+(-1,-1)\mapsto-\sqrt{2}\qquad
+(0,1)\mapsto\frac{1}{\sqrt{2}}\qquad
+(1,0)\mapsto\frac{1}{\sqrt{2}}
+\]
+\end{beamercolorbox}
+\centering\small Três observações em uma só coordenada; a componente preserva 75\% da variância total.
 \end{frame}
 
 \begin{frame}{Como escolher o número de componentes?}
