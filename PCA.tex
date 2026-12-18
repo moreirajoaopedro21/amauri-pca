@@ -370,6 +370,77 @@ autovalor $\lambda$ = variância nessa direção
 \takeaway{Escolhemos o autovetor associado ao maior autovalor. Os autovetores de $S$ são ortogonais entre si.}
 \end{frame}
 
+\begin{frame}{Exemplo passo a passo: encontrando PC1}
+\scriptsize
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}
+\begin{equalcard}{2.35cm}
+\cardtitle{1. DADOS CENTRALIZADOS}\par\smallskip
+\centering
+\[
+X_c=\begin{bmatrix}-2&-2\\0&0\\2&2\end{bmatrix}
+\]
+\raggedright As duas colunas variam juntas.
+\end{equalcard}
+\column{.67\textwidth}
+\begin{equalcard}{2.35cm}
+\cardtitle{2. MATRIZ DE COVARIÂNCIA}\par\smallskip
+\centering
+\[
+S=\frac{1}{n-1}X_c^\top X_c
+=\frac{1}{2}
+\begin{bmatrix}-2&0&2\\-2&0&2\end{bmatrix}
+\begin{bmatrix}-2&-2\\0&0\\2&2\end{bmatrix}
+\]
+\[
+\boxed{S=\begin{bmatrix}4&4\\4&4\end{bmatrix}}
+\]
+\end{equalcard}
+\end{columns}
+\vspace{1mm}
+\begin{columns}[T,onlytextwidth]
+\column{.34\textwidth}
+\begin{equalcard}{3.2cm}
+\cardtitle{3. AUTOVALORES}\par\smallskip
+\centering
+$\det(S-\lambda I)=0$\par\smallskip
+$\begin{vmatrix}4-\lambda&4\\4&4-\lambda\end{vmatrix}=0$\par\smallskip
+$\begin{aligned}
+(4-\lambda)^2-16&=0\\
+(4-\lambda)^2&=16\\
+4-\lambda&=\pm4
+\end{aligned}$\par\smallskip
+$\boxed{\lambda_1=8\qquad\lambda_2=0}$
+\end{equalcard}
+\column{.36\textwidth}
+\begin{equalcard}{3.2cm}
+\cardtitle{4. AUTOVETOR DE $\lambda_1=8$}\par\smallskip
+\centering
+$(S-\lambda_1 I)w=0$\par\smallskip
+$\begin{bmatrix}4-8&4\\4&4-8\end{bmatrix}
+\begin{bmatrix}w_1\\w_2\end{bmatrix}
+=\begin{bmatrix}0\\0\end{bmatrix}$\par\smallskip
+$-4w_1+4w_2=0\;\Rightarrow\;w_1=w_2$\par\smallskip
+$w=\begin{bmatrix}1\\1\end{bmatrix}$
+\end{equalcard}
+\column{.28\textwidth}
+\begin{equalcard}{3.2cm}
+\cardtitle{5. NORMALIZAÇÃO}\par\smallskip
+\centering
+$\|w\|=1$\par\smallskip
+$w=\dfrac{1}{\sqrt{1^2+1^2}}
+\begin{bmatrix}1\\1\end{bmatrix}$\par\medskip
+$\boxed{w=\begin{bmatrix}0{,}7071\\0{,}7071\end{bmatrix}}$
+\end{equalcard}
+\end{columns}
+\vspace{1mm}
+\centering\footnotesize Exemplo independente: $\lambda_1=8$ identifica a direção de maior variância, PC1.
+\end{frame}
+
 \section{Transformação e aplicações}
 \begin{frame}{Transformação matricial}
 Ordenamos os autovalores: $\lambda_1\geq\lambda_2\geq\cdots\geq\lambda_p$.
