@@ -390,7 +390,13 @@ W_k=\begin{bmatrix}\vct{v}_1&\vct{v}_2&\cdots&\vct{v}_k\end{bmatrix}
 \boxed{Z=\Xc W_k}\qquad
 \widehat{X}=ZW_k^\top+\mathbf{1}\vct{\mu}^\top
 \]
-\small Se $k<p$, a reconstrução é aproximada, salvo se as direções descartadas tiverem variância zero. Se houve padronização, invertemos também a escala.
+\begin{beamercolorbox}[wd=\linewidth,sep=.7ex,rounded=true]{block body}
+\scriptsize
+$n$: casos; $p$: variáveis originais; $k$: componentes mantidas.\\
+$X_c$: dados centrados; $W_k$: primeiros $k$ autovetores (eixos PC$_i$); $Z$: coordenadas nesses eixos.\\
+$\lambda_i$: variância em PC$_i$; $\mu$: médias das colunas; $\mathbf{1}$: $n$ uns; $\widehat X$: reconstrução.
+\end{beamercolorbox}
+\small Se $k<p$, a reconstrução perde a variação dos eixos descartados; se padronizamos, também desfazemos a escala.
 \end{frame}
 
 \begin{frame}{Exemplo completo: de 2 atributos para PC1}
@@ -428,16 +434,18 @@ $\vct{v}_1=\dfrac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix}$\par\smallskip
 \end{tikzpicture}
 \end{equalcard}
 \end{columns}
-\vspace{.5mm}
-\begin{beamercolorbox}[wd=\linewidth,sep=.9ex,rounded=true]{block body}
-\textbf{Projetar cada ponto na direção PC1}:
-\[
-(-1,-1)\mapsto-\sqrt{2}\qquad
-(0,1)\mapsto\frac{1}{\sqrt{2}}\qquad
-(1,0)\mapsto\frac{1}{\sqrt{2}}
-\]
+\begin{beamercolorbox}[wd=\linewidth,sep=.5ex,rounded=true]{block body}
+\centering
+\cardtitle{PROJEÇÃO DO PONTO EM PC1}\par\vspace{.3ex}
+{\large
+$\underbrace{(-1,-1)}_{\text{ponto centrado}}
+\;\cdot\;
+\underbrace{\frac{1}{\sqrt{2}}(1,1)}_{\text{direção PC1}}
+=
+\underbrace{-\sqrt{2}}_{\text{coordenada PC1}}$
+}\par\vspace{.3ex}
+{\footnotesize Outros pontos: $(0,1)\mapsto\frac{1}{\sqrt{2}}$ e $(1,0)\mapsto\frac{1}{\sqrt{2}}$.}
 \end{beamercolorbox}
-\centering\footnotesize Três observações em uma só coordenada; a componente preserva 75\% da variância total.
 \end{frame}
 
 \begin{frame}{Como escolher o número de componentes?}
@@ -452,7 +460,9 @@ r_i=\frac{\lambda_i}{\sum_{j=1}^{p}\lambda_j}
 \[
 R_k=\sum_{i=1}^{k}r_i
 \]
-Somamos as proporções até alcançar um limiar escolhido.
+\scriptsize
+$\lambda_i$: variância em PC$_i$; $r_i$: fração explicada por PC$_i$.\\
+$R_k$: fração acumulada nas primeiras $k$ PCs; escolhemos $k$ para atingir o limiar.
 \begin{block}{Exemplo real}
 2 PCs: $63{,}2\%$\\
 10 PCs: $95{,}2\%$
@@ -483,7 +493,7 @@ Somamos as proporções até alcançar um limiar escolhido.
 
 \begin{frame}[fragile]{O mesmo fluxo em Python: PCA do Wisconsin}
 \begin{columns}[T,onlytextwidth]
-\column{.66\textwidth}
+\column{.61\textwidth}
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 from sklearn.datasets import load_breast_cancer
 from sklearn.preprocessing import StandardScaler
@@ -498,19 +508,19 @@ retida = pca.explained_variance_ratio_.sum()
 print(f"Variancia retida: {retida:.1%}")
 \end{lstlisting}
 
-\column{.30\textwidth}
+\column{.35\textwidth}
 {\footnotesize\bfseries O QUE SÃO AS VARIÁVEIS?}\par\smallskip
 \scriptsize
 \begin{enumerate}
-\setlength{\itemsep}{.5mm}
-\item $X$: 569 casos $\times$ 30 medidas dos núcleos celulares.
-\item Primeiros nomes: \texttt{mean radius}, \texttt{mean texture}, \texttt{mean perimeter}, \texttt{mean area}.
-\item \texttt{StandardScaler} iguala as escalas; o PCA usa $X$, não o diagnóstico $y$.
-\item \texttt{fit\_transform} gera $Z$, com as coordenadas PC1 e PC2.
+\setlength{\itemsep}{0mm}
+\item \texttt{dados} é o conjunto; $X$ é a matriz $569\times30$. Exemplos: \texttt{mean radius}, \texttt{mean texture}, \texttt{mean perimeter}, \texttt{mean area}.
+\item \texttt{X\_pad}: $X$ padronizado (média 0 e desvio 1 por coluna).
+\item \texttt{pca} mantém 2 componentes; \texttt{fit\_transform} gera $Z$ (PC1, PC2).
+\item \texttt{retida}: soma das frações de variância; $y$ (classe) não entra no PCA.
 \end{enumerate}
 \end{columns}
 \vfill
-\begin{beamercolorbox}[wd=\linewidth,sep=1ex,rounded=true]{block body}
+\begin{beamercolorbox}[wd=\linewidth,sep=.7ex,rounded=true]{block body}
 \begin{columns}[c,onlytextwidth]
 \column{.34\textwidth}
 \centering
@@ -552,7 +562,7 @@ Os 36,8\% restantes ficam fora da projeção. Variância não é acurácia.
 \centering
 \includegraphics[width=\linewidth,height=2.2cm,keepaspectratio]{assets/pca-eigenfaces.jpg}\par
 \smallskip
-\footnotesize Eigenfaces: compressão de imagens faciais.\par\smallskip
+\footnotesize Em eigenfaces, cada pixel é uma variável; componentes resumem padrões do rosto para comprimir a imagem.\par\smallskip
 {\color{teal}\footnotesize\bfseries OUTROS USOS}\par\smallskip
 \begin{tikzpicture}[every node/.style={font=\footnotesize,align=center}]
 \node[draw=teal,fill=soft,rounded corners,minimum width=1.8cm,minimum height=.62cm] at (0,0) {Compressão};
